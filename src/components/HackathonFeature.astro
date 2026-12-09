@@ -1,0 +1,79 @@
+---
+import { hackathon, hasLink } from "../data/hackathon";
+
+interface Props { lang: "en" | "es"; }
+const { lang } = Astro.props;
+const es = lang === "es";
+const copy = es ? {
+  eyebrow: "Convocatoria pública · 19 de diciembre de 2026",
+  title: "Hackathon de IA Soberana 2026",
+  subtitle: "Construye, adapta y evalúa modelos para Latinoamérica.",
+  description: "Una jornada técnica de conferencias, experimentación y competencia de modelos organizada por SIMG — Universidad Nacional de Colombia.",
+  details: "Bogotá, Colombia · Sede por confirmar · 8:30 a. m. – 7:30 p. m.",
+  primary: "Conoce el hackathon",
+  register: "Inscripción general pendiente",
+  calendar: "Agregar al calendario",
+  community: "Comunidad de WhatsApp",
+} : {
+  eyebrow: "Public call · December 19, 2026",
+  title: "Sovereign AI Hackathon 2026",
+  subtitle: "Build, adapt and evaluate models for Latin America.",
+  description: "A technical day of talks, experimentation and model competition organized by SIMG — Universidad Nacional de Colombia.",
+  details: "Bogotá, Colombia · Venue to be confirmed · 8:30 AM – 7:30 PM",
+  primary: "Explore the hackathon",
+  register: "General registration pending",
+  calendar: "Add to calendar",
+  community: "Join WhatsApp community",
+};
+const route = `/${lang}/events/${hackathon.slug}`;
+---
+
+<section class="hackathon-feature" aria-labelledby="hackathon-title">
+  <div class="hackathon-grid">
+    <div class="hackathon-copy">
+      <p class="hackathon-eyebrow">{copy.eyebrow}</p>
+      <h2 id="hackathon-title">{copy.title}</h2>
+      <p class="hackathon-subtitle">{copy.subtitle}</p>
+      <p>{copy.description}</p>
+      <p class="hackathon-details">{copy.details}</p>
+      <div class="hackathon-actions">
+        <a class="hackathon-button primary" href={route}>{copy.primary}</a>
+        {hasLink(hackathon.lumaUrl) ? <a class="hackathon-button secondary" href={hackathon.lumaUrl} target="_blank" rel="noopener">{copy.register}</a> : <span class="hackathon-button secondary pending" aria-disabled="true">{copy.register}</span>}
+      </div>
+    </div>
+    <div class="hackathon-signal" aria-hidden="true">
+      <div class="signal-grid"></div>
+      <span class="signal-node node-a"></span><span class="signal-node node-b"></span><span class="signal-node node-c"></span>
+      <div class="signal-label">BUILD · ADAPT · EVALUATE</div>
+    </div>
+  </div>
+  <div class="hackathon-quicklinks">
+    <a href={route}>{copy.primary} <span>↗</span></a>
+    <a href="/events/sovereign-ai-hackathon-2026.ics" download>{copy.calendar} <span>↗</span></a>
+    <a href={hackathon.whatsappCommunityUrl} target="_blank" rel="noopener">{copy.community} <span>↗</span></a>
+  </div>
+</section>
+
+<style>
+  .hackathon-feature { margin: 2rem auto 3.5rem; max-width: 1150px; overflow: hidden; border: 1px solid rgba(244,197,66,.35); border-radius: 24px; background: linear-gradient(120deg, rgba(18,35,52,.98), rgba(24,45,62,.9)); box-shadow: 0 22px 60px rgba(0,0,0,.18); }
+  .hackathon-grid { display: grid; grid-template-columns: 1.2fr .8fr; min-height: 350px; }
+  .hackathon-copy { padding: clamp(2rem,5vw,4.5rem); align-self: center; }
+  .hackathon-eyebrow { color: #f4c542; font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+  .hackathon-copy h2 { margin: .7rem 0 .8rem; color: #fff; font-size: clamp(2.2rem, 5vw, 4.6rem); line-height: .98; max-width: 680px; }
+  .hackathon-subtitle { color: #d7e7f2; font-size: clamp(1.1rem, 2vw, 1.45rem); margin-bottom: 1rem; }
+  .hackathon-copy > p:not(.hackathon-eyebrow):not(.hackathon-subtitle) { color: #b9c8d6; max-width: 650px; line-height: 1.65; }
+  .hackathon-details { font-weight: 700; color: #f2f7fa !important; }
+  .hackathon-actions, .hackathon-quicklinks { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+  .hackathon-button { border-radius: 999px; padding: .8rem 1.1rem; font-weight: 800; text-decoration: none; }
+  .hackathon-button.primary { color: #122334; background: #f4c542; }
+  .hackathon-button.secondary { color: #fff; border: 1px solid rgba(255,255,255,.3); }
+  .hackathon-button.pending { opacity: .68; cursor: not-allowed; }
+  .hackathon-signal { position: relative; min-height: 350px; overflow: hidden; background: radial-gradient(circle at 35% 45%, rgba(14,165,233,.3), transparent 42%), #102332; }
+  .signal-grid { position: absolute; inset: 0; opacity: .45; background-image: linear-gradient(rgba(255,255,255,.09) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.09) 1px, transparent 1px); background-size: 38px 38px; transform: perspective(500px) rotateX(58deg) scale(1.6); transform-origin: center bottom; }
+  .signal-node { position: absolute; width: 18px; height: 18px; border-radius: 50%; background: #f4c542; box-shadow: 0 0 0 8px rgba(244,197,66,.12), 0 0 30px rgba(244,197,66,.8); }
+  .node-a { top: 26%; left: 27%; }.node-b { top: 48%; left: 62%; background: #43d6a5; box-shadow: 0 0 0 8px rgba(67,214,165,.12), 0 0 30px rgba(67,214,165,.8); }.node-c { top: 72%; left: 40%; }
+  .signal-label { position: absolute; bottom: 1.5rem; left: 1.5rem; color: rgba(255,255,255,.72); font: 700 .72rem/1 monospace; letter-spacing: .16em; }
+  .hackathon-quicklinks { padding: 1rem 1.5rem; border-top: 1px solid rgba(255,255,255,.1); background: rgba(0,0,0,.14); }
+  .hackathon-quicklinks a { color: #dbeef8; font-size: .9rem; text-decoration: none; }.hackathon-quicklinks a:hover { color: #f4c542; }.hackathon-quicklinks span { color: #f4c542; }
+  @media (max-width: 760px) { .hackathon-grid { grid-template-columns: 1fr; }.hackathon-signal { min-height: 190px; }.hackathon-copy h2 { font-size: 2.6rem; }.hackathon-quicklinks { flex-direction: column; align-items: flex-start; } }
+</style>

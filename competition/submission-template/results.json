@@ -1,0 +1,6 @@
+{
+  "status": "template",
+  "baseline": {"name": "", "metrics": {}},
+  "final": {"name": "", "metrics": {}},
+  "notes": "Replace this template with measured, reproducible results."
+}

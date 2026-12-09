@@ -2,6 +2,7 @@
 import Layout from "../../layouts/Layout.astro";
 import Header from "../../components/Header.astro";
 import EventCard from "../../components/EventCard.astro";
+import HackathonFeature from "../../components/HackathonFeature.astro";
 import { getCollection } from "astro:content";
 
 // Get YouTube API credentials
@@ -25,6 +26,8 @@ const pastEvents = sortedEvents.filter(e => e.data.status === "completed").slice
       Únete al Semillero de Investigación en Modelos Generativos cada semana. Exploramos investigación
       de vanguardia en IA, desde teoría hasta implementaciones prácticas. Abierto a estudiantes, investigadores y profesionales.
     </p>
+
+    <HackathonFeature lang="es" />
 
     <!-- ═══════════════ HERO: Ubicación y Contexto ═══════════════ -->
     <section class="hero-section">
