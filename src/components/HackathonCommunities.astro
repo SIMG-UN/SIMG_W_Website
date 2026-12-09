@@ -1,0 +1,76 @@
+---
+import { communityGroups, type HackathonLanguage } from "../data/hackathon";
+import { getHackathonAsset } from "../utils/hackathon-assets";
+
+interface Props { lang: HackathonLanguage; }
+const { lang } = Astro.props;
+---
+
+<section class="communities" aria-labelledby="hackathon-communities-title">
+  <h2 id="hackathon-communities-title">
+    {lang === "es" ? "Comunidades y colaboradores" : "Communities and collaborators"}
+  </h2>
+  <div class="community-groups">
+    {communityGroups.map((group) => (
+      <div class="community-group">
+        <h3>{group.title[lang]}</h3>
+        <ul>
+          {group.members.map((member) => {
+            const logo = getHackathonAsset(member.logo);
+            return (
+              <li>
+                {logo && <img src={logo} alt="" width="120" height="48" loading="lazy" />}
+                <div>
+                  <strong>{member.name}</strong>
+                  <p>{member.role[lang]}</p>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .communities {
+    color: var(--text-primary);
+  }
+
+  h2 { margin: 0 0 1rem; }
+
+  .community-groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 0.85rem;
+  }
+
+  .community-group {
+    padding: 1rem 1.2rem;
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    background: var(--bg-secondary);
+  }
+
+  h3 {
+    margin: 0 0 0.7rem;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+  }
+
+  ul { display: grid; gap: 0.75rem; padding: 0; margin: 0; list-style: none; }
+  li { display: flex; align-items: center; gap: 0.75rem; }
+  li + li { padding-top: 0.75rem; border-top: 1px solid var(--glass-border); }
+  p { margin: 0.15rem 0 0; color: var(--text-secondary); font-size: 0.9rem; }
+
+  img {
+    flex-shrink: 0;
+    width: 4.5rem;
+    height: 3rem;
+    padding: 0.25rem;
+    border-radius: var(--radius-sm);
+    background: #fff;
+    object-fit: contain;
+  }
+</style>

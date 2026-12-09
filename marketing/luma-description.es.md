@@ -8,12 +8,14 @@ No buscamos premiar la mejor aplicación construida sobre una API. Buscamos expe
 
 ## Información
 
-- Sábado, 19 de diciembre de 2026.
-- Bogotá, Colombia — sede por confirmar.
+- Sábado, 19 de diciembre de 2026, de 10:00 a. m. a 6:00 p. m. (COT).
+- Centro de Innovación Bogotá, Cra. 37 #24-24, Bogotá, Colombia.
 - Convocatoria abierta a estudiantes, investigadores, desarrolladores y profesionales.
 - Se recomienda computador portátil y conocimientos básicos de Python.
 
 Habrá conferencias técnicas, mentoría, desarrollo de modelos y evaluación en tres verticales: Health AI, Music & Creative AI y LATAM Model Alignment. La asistencia general a conferencias es abierta; competir requiere una inscripción técnica adicional cuando el formulario sea publicado.
+
+Organiza SIMG, con participación de Claude Code Community, apoyo de AIMedic en las charlas de IA en salud y de Jikanle en música e IA creativa.
 
 Prepárate con [Intro2DeepLearning](https://github.com/robert-gomez-ai/intro2deeplearning) y únete a la [comunidad pública de WhatsApp](https://chat.whatsapp.com/CvJSJVapa6N9ifRIPX273v).
 

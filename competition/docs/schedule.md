@@ -1,15 +1,5 @@
 # Schedule
 
-The preliminary event schedule is maintained on the SIMG website. Times use `America/Bogota`.
+The event runs from 10:00 AM to 6:00 PM in Bogotá on December 19, 2026. See the [SIMG event page](https://wsimg-un.vercel.app/en/events/sovereign-ai-hackathon-2026) for the preliminary program and [Luma](https://luma.com/lzhekof4) for general registration.
 
-| Time | Activity |
-| --- | --- |
-| 08:30 | Registration |
-| 09:00–11:20 | Technical talks and challenge briefing |
-| 12:00 | Lunch and team formation |
-| 13:00 | Model development and experimentation |
-| 17:00 | Evaluation and benchmarking |
-| 17:45 | Technical presentations |
-| 19:00 | Results and closing |
-
-The schedule is preliminary and may change.
+Individual session times are to be confirmed.

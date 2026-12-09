@@ -1,0 +1,83 @@
+---
+import { calendarPath, getCalendarUrl, hackathon, type HackathonLanguage } from "../data/hackathon";
+
+interface Props { lang: HackathonLanguage; }
+const { lang } = Astro.props;
+const es = lang === "es";
+const copy = es ? {
+  heading: "Inscripción general",
+  description: "Reserva en Luma tu asistencia a las charlas. Para competir se requiere una inscripción técnica adicional.",
+  embed: "Inscripción al Hackathon de IA Soberana 2026 en Luma",
+  link: "Abrir evento en Luma",
+  competitor: "Inscríbete para competir",
+  pending: "Formulario para competidores pendiente.",
+  calendar: "Agregar a Google Calendar",
+  download: "Descargar calendario (.ics)",
+} : {
+  heading: "General registration",
+  description: "Register through Luma to attend the talks. Competitors also need to complete a separate technical registration.",
+  embed: "Sovereign AI Hackathon 2026 registration on Luma",
+  link: "Open event on Luma",
+  competitor: "Register to compete",
+  pending: "Competitor form coming soon.",
+  calendar: "Add to Google Calendar",
+  download: "Download calendar (.ics)",
+};
+---
+
+<section id="hackathon-registration" class="registration" aria-labelledby="hackathon-registration-title">
+  <h2 id="hackathon-registration-title">{copy.heading}</h2>
+  <p>{copy.description}</p>
+  <a class="luma-link" href={hackathon.lumaUrl} target="_blank" rel="noopener noreferrer">{copy.link} ↗</a>
+  <iframe
+    src={hackathon.lumaEmbedUrl}
+    title={copy.embed}
+    width="600"
+    height="450"
+    loading="lazy"
+    allow="fullscreen; payment"
+  ></iframe>
+  <div class="registration-links">
+    {hackathon.competitorFormUrl ? (
+      <a href={hackathon.competitorFormUrl} target="_blank" rel="noopener noreferrer">{copy.competitor}</a>
+    ) : <span>{copy.pending}</span>}
+    <a href={getCalendarUrl(lang)} target="_blank" rel="noopener noreferrer">{copy.calendar}</a>
+    <a href={calendarPath} download>{copy.download}</a>
+  </div>
+</section>
+
+<style>
+  .registration {
+    padding: clamp(1rem, 3vw, 1.5rem);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-xl);
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    scroll-margin-top: 6rem;
+  }
+
+  h2 { margin: 0 0 0.45rem; }
+  p { margin: 0 0 0.65rem; color: var(--text-secondary); }
+  .luma-link { display: inline-block; margin-bottom: 0.85rem; font-weight: 700; }
+
+  iframe {
+    display: block;
+    width: 100%;
+    height: 450px;
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
+  }
+
+  .registration-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.1rem;
+    align-items: baseline;
+    margin-top: 1rem;
+    font-size: 0.92rem;
+    color: var(--text-secondary);
+  }
+
+  a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
+</style>

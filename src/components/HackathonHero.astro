@@ -1,0 +1,213 @@
+---
+import { eventCopy, getEventDate, hackathon, type HackathonLanguage } from "../data/hackathon";
+import { getHackathonCover } from "../utils/hackathon-assets";
+
+interface Props {
+  lang: HackathonLanguage;
+  detail?: boolean;
+}
+
+const { lang, detail = false } = Astro.props;
+const es = lang === "es";
+const copy = eventCopy[lang];
+const { date, hours } = getEventDate(lang);
+const cover = getHackathonCover(lang);
+const Heading = detail ? "h1" : "h2";
+const route = `/${lang}/events/${hackathon.slug}`;
+---
+
+<section class="hackathon-hero" aria-labelledby="hackathon-title">
+  <div class="hero-copy">
+    <p class="hero-kicker">{es ? "Convocatoria pública" : "Public call"}</p>
+    <Heading id="hackathon-title">{copy.title}</Heading>
+    <p class="hero-subtitle">{copy.subtitle}</p>
+    <p class="hero-description">{copy.description}</p>
+    <div class="hero-meta">
+      <p><time datetime={hackathon.startDate}>{date}</time> · {hours} COT</p>
+      <p>{hackathon.venue} · {hackathon.address}</p>
+    </div>
+    <div class="hero-actions">
+      <a class="hero-button" href="#hackathon-registration">
+        {es ? "Inscríbete en Luma" : "Register on Luma"}
+      </a>
+      <a class="hero-link" href={detail ? "#hackathon-preparation" : route}>
+        {detail
+          ? (es ? "Material de preparación" : "Preparation materials")
+          : (es ? "Ver agenda y retos" : "See schedule and challenges")}
+      </a>
+    </div>
+  </div>
+  <div class="hero-art">
+    {cover ? (
+      <img
+        src={cover}
+        alt={es ? "Afiche del Hackathon de IA Soberana 2026" : "Sovereign AI Hackathon 2026 poster"}
+        width="1080"
+        height="1350"
+        fetchpriority="high"
+      />
+    ) : (
+      <div class="art-fallback" aria-hidden="true">
+        <div class="graph"><span></span><span></span><span></span></div>
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .hackathon-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
+    align-items: center;
+    gap: clamp(1rem, 3vw, 2.5rem);
+    padding: clamp(1.1rem, 4vw, 3rem);
+    background: var(--gradient-starry);
+    border: 1px solid rgba(244, 197, 66, 0.36);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-lg);
+    color: #f4f7fb;
+  }
+
+  .hero-kicker {
+    margin: 0 0 0.75rem;
+    color: #f4c542;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .hero-copy :is(h1, h2) {
+    margin: 0;
+    color: #fff;
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    font-size: clamp(2rem, 5.5vw, 4.7rem);
+    line-height: 1.03;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  .hero-subtitle {
+    margin: 1rem 0 0.65rem;
+    color: #d9edff;
+    font-size: clamp(1.1rem, 2.2vw, 1.4rem);
+    font-weight: 650;
+  }
+
+  .hero-description {
+    margin: 0;
+    color: #c2d0df;
+  }
+
+  .hero-meta {
+    margin: 1.25rem 0;
+  }
+
+  .hero-meta p {
+    margin: 0.3rem 0;
+    color: inherit;
+  }
+
+  .hero-meta p:first-child {
+    font-weight: 700;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+  }
+
+  .hero-button {
+    display: inline-block;
+    padding: 0.75rem 1.1rem;
+    border-radius: var(--radius-full);
+    background: #f4c542;
+    color: #132333;
+    font-weight: 800;
+  }
+
+  .hero-button:hover {
+    background: #ffdb69;
+    color: #132333;
+  }
+
+  .hero-link {
+    color: #edf6ff;
+    text-underline-offset: 0.25em;
+    text-decoration: underline;
+  }
+
+  .hero-link:hover {
+    color: #f4c542;
+  }
+
+  .hero-art {
+    overflow: hidden;
+    border: 1px solid #416077;
+    border-radius: var(--radius-xl);
+    background: #112636;
+  }
+
+  .hero-art img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: contain;
+  }
+
+  .art-fallback {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse at 72% 28%, #264c69, transparent 55%),
+      #102432;
+  }
+
+  .art-fallback::before {
+    position: absolute;
+    inset: 0;
+    content: "";
+    background-image:
+      linear-gradient(#7eabc42a 1px, transparent 1px),
+      linear-gradient(90deg, #7eabc42a 1px, transparent 1px);
+    background-size: 2rem 2rem;
+    mask-image: linear-gradient(150deg, #000, transparent);
+  }
+
+  .graph {
+    position: absolute;
+    inset: 24% 16%;
+    background:
+      linear-gradient(148deg, transparent 49.6%, #a4cce19c 50%, transparent 50.4%),
+      linear-gradient(25deg, transparent 49.6%, #f4c54291 50%, transparent 50.4%);
+  }
+
+  .graph span {
+    position: absolute;
+    width: 0.9rem;
+    height: 0.9rem;
+    border: 2px solid #f4c542;
+    border-radius: 50%;
+    background: #142b3b;
+    box-shadow: 0 0 0 0.5rem #f4c54226;
+    transform: translate(-50%, -50%);
+  }
+
+  .graph span:nth-child(1) { top: 18%; left: 82%; }
+  .graph span:nth-child(2) { top: 50%; left: 50%; }
+  .graph span:nth-child(3) { top: 69%; left: 19%; }
+
+  @media (max-width: 760px) {
+    .hackathon-hero {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .art-fallback {
+      max-height: 14rem;
+    }
+  }
+</style>

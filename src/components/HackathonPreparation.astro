@@ -1,0 +1,60 @@
+---
+import { hackathon, type HackathonLanguage } from "../data/hackathon";
+
+interface Props { lang: HackathonLanguage; }
+const { lang } = Astro.props;
+const es = lang === "es";
+const copy = es ? {
+  heading: "Prepárate para el hackathon",
+  description: "Empieza con Intro2DeepLearning, el material de aprendizaje profundo con el que ha trabajado SIMG.",
+  steps: [
+    "Repasa los fundamentos de programación para aprendizaje profundo.",
+    "Revisa diseño de experimentos, PyTorch y optimización.",
+    "Practica cómo medir un modelo de referencia y registrar tus resultados de forma reproducible.",
+  ],
+  open: "Explorar Intro2DeepLearning",
+  whatsapp: "Únete a WhatsApp para recibir recursos y resolver dudas",
+} : {
+  heading: "Prepare for the hackathon",
+  description: "Start with Intro2DeepLearning, the deep learning resource SIMG members have been working with.",
+  steps: [
+    "Review the programming basics for deep learning.",
+    "Work through experiment design, PyTorch and optimization.",
+    "Practice evaluating a baseline model and recording reproducible results.",
+  ],
+  open: "Explore Intro2DeepLearning",
+  whatsapp: "Join WhatsApp for resources and questions",
+};
+---
+
+<section id="hackathon-preparation" class="preparation" aria-labelledby="hackathon-preparation-title">
+  <h2 id="hackathon-preparation-title">{copy.heading}</h2>
+  <p>{copy.description}</p>
+  <ol>{copy.steps.map((step) => <li>{step}</li>)}</ol>
+  <a class="resource-link" href={hackathon.introRepositoryUrl} target="_blank" rel="noopener noreferrer">
+    {copy.open} ↗
+  </a>
+  <a class="community-link" href={hackathon.whatsappCommunityUrl} target="_blank" rel="noopener noreferrer">
+    {copy.whatsapp} ↗
+  </a>
+</section>
+
+<style>
+  .preparation {
+    padding: clamp(1rem, 3vw, 1.5rem);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-xl);
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    scroll-margin-top: 6rem;
+  }
+
+  h2 { margin: 0 0 0.45rem; }
+  p { margin: 0; color: var(--text-secondary); }
+  ol { padding-inline-start: 1.5rem; margin: 0.9rem 0 1rem; }
+  li + li { margin-top: 0.4rem; }
+  li::marker { font-weight: 700; }
+  a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
+  .resource-link { display: inline-block; font-weight: 700; }
+  .community-link { display: block; margin-top: 0.7rem; font-size: 0.92rem; }
+</style>
