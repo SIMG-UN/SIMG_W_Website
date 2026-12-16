@@ -3,8 +3,8 @@
   "slug": "backprop-hackathon-2026",
   "title": { "es": "BACKPROP Hackathon 2026", "en": "BACKPROP Hackathon 2026" },
   "description": {
-    "es": "La hackatón que reúne a quienes realmente crean AI: un día de charlas técnicas, entrenamiento de modelos y demos en vivo organizado por SIMG, Universidad Nacional de Colombia, junto a Claude Community.",
-    "en": "The hackathon for people who actually build AI: a day of technical talks, model training and live demos organized by SIMG at Universidad Nacional de Colombia, together with Claude Community."
+    "es": "La hackatón que reúne a quienes realmente crean AI: un día de charlas técnicas, entrenamiento de modelos y demos en vivo organizado por SIMG, Universidad Nacional de Colombia, junto a Claude Community. Entrada gratuita y sin necesidad de equipo: los equipos se arman durante el almuerzo.",
+    "en": "The hackathon for people who actually build AI: a day of technical talks, model training and live demos organized by SIMG at Universidad Nacional de Colombia, together with Claude Community. Free entry, and you do not need a team: teams form over lunch."
   },
   "category": "hackathon",
   "researchArea": ["nlp", "hpc-cuda", "neural-networks"],
