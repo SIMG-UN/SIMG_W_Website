@@ -166,7 +166,7 @@ Run from the project root:
 
 The Events page replaces the old separate `in-person.astro` and `recordings.astro` pages, merging all session content into a single, feature-rich page.
 
-- The Sovereign AI Hackathon is featured at the top of both Events pages. Its Luma links, venue, schedule and community roles are maintained in [src/data/hackathon.ts](src/data/hackathon.ts).
+- BACKPROP Hackathon 2026 is featured at the top of both Events pages. Its Luma links, venue, schedule and community roles are maintained in [src/data/hackathon.ts](src/data/hackathon.ts).
 - **Hero Section** with Google Maps embed (Building 404 Yu Takeuchi)
   - Recurring Google Calendar link (every Friday 2–4 PM COT)
   - Get Directions button
@@ -192,9 +192,13 @@ The Events page replaces the old separate `in-person.astro` and `recordings.astr
 
 #### Hackathon artwork and logos
 
-Add the Canva export to `public/images/events/sovereign-ai-hackathon-2026/cover.webp`. A 4:5 poster at 1080 × 1350 px fits the reserved space. Use `cover.es.webp` and `cover.en.webp` in the same directory if the poster contains language-specific text. Each localized file takes precedence over the shared poster.
+Add the Canva export to `public/images/events/backprop-hackathon-2026/cover.webp`. A 4:5 poster at 1080 × 1350 px fits the reserved space. Use `cover.es.webp` and `cover.en.webp` in the same directory if the poster contains language-specific text. Each localized file takes precedence over the shared poster.
 
 Add the community-approved logos as `claude-code-community.png`, `aimedic.png` and `jikanle.png` in the same directory. Transparent PNGs work well. The website shows each name and role as text, with the SIMG logo supplied by the existing site. The next build picks up the artwork and logos automatically.
+
+### Model Lab
+
+Model Lab lives at `/en/model-lab` and `/es/model-lab`. Its guides and model briefs are Markdown in [src/content/modelLab](src/content/modelLab), with route names shared across languages via `translationKey`. See the [BACKPROP editing guide and marketing copy](marketing-assets/README.md) for exact content files, artwork, scoring and launch details.
 
 #### EmailJS Configuration
 

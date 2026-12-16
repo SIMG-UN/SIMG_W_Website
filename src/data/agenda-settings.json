@@ -1,0 +1,11 @@
+{
+  "fridayResearch": {
+    "id": "simg-friday-research",
+    "weekday": 5,
+    "startTime": "14:00",
+    "endTime": "16:00",
+    "timezone": "America/Bogota",
+    "title": { "es": "Sesiones de investigación SIMG", "en": "SIMG research sessions" }
+  },
+  "researchInterestFormUrl": ""
+}

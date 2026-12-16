@@ -1,0 +1,9 @@
+---
+import AgendaPage from "../../../components/AgendaPage.astro";
+import type { AgendaLanguage } from "../../../data/agenda-schema";
+
+export function getStaticPaths() {
+  return ["en", "es"].map((lang) => ({ params: { lang } }));
+}
+---
+<AgendaPage lang={Astro.params.lang as AgendaLanguage} />

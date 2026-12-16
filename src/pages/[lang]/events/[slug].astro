@@ -1,0 +1,12 @@
+---
+import BackpropEvent from "../../../components/BackpropEvent.astro";
+import { backpropEvent } from "../../../data/agenda";
+import type { AgendaLanguage } from "../../../data/agenda-schema";
+
+export function getStaticPaths() {
+  return backpropEvent.visibility === "public"
+    ? ["en", "es"].map((lang) => ({ params: { lang, slug: backpropEvent.slug } }))
+    : [];
+}
+---
+<BackpropEvent lang={Astro.params.lang as AgendaLanguage} />

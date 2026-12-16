@@ -1,0 +1,23 @@
+---
+import { getEventPath, getPublicEventUrl, type HackathonLanguage } from "../data/hackathon";
+import { backpropEvent } from "../data/agenda";
+import { siteOrigin } from "../utils/backprop-links";
+
+interface Props { lang: HackathonLanguage; }
+const { lang } = Astro.props;
+const path = backpropEvent.visibility === "public" ? getEventPath(lang) : `/${lang}/agenda`;
+const canonical = backpropEvent.visibility === "public" ? getPublicEventUrl(lang) : new URL(path, siteOrigin).href;
+const label = lang === "es" ? "Continuar al sitio SIMG" : "Continue to the SIMG website";
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <title>{label}</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={canonical} />
+    <meta http-equiv="refresh" content={`0;url=${path}`} />
+  </head>
+  <body><a href={path}>{label}</a></body>
+</html>

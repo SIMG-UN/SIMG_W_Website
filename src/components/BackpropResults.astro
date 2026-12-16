@@ -1,0 +1,111 @@
+---
+import type { HackathonLanguage } from "../data/hackathon";
+import { finalJudgments, finalScore, publicBenchmarks, rubric } from "../data/backprop-results";
+
+interface Props { lang: HackathonLanguage; }
+const { lang } = Astro.props;
+const es = lang === "es";
+const numbers = new Intl.NumberFormat(lang, { maximumFractionDigits: 4 });
+const scores = finalJudgments.map(({ submission, criteria }) => ({
+  submission,
+  score: finalScore(criteria),
+})).sort((a, b) => b.score - a.score);
+---
+
+<section id="results" class="results" aria-labelledby="backprop-results-title">
+  <h2 id="backprop-results-title">{es ? "Evaluación y resultados" : "Evaluation and results"}</h2>
+  <div class="result-grid">
+    <section class="result-panel" aria-labelledby="public-leaderboard-title">
+      <h3 id="public-leaderboard-title">{es ? "Leaderboard de benchmarks públicos" : "Public benchmark leaderboard"}</h3>
+      <p>{es
+        ? "Compara resultados de una misma tarea con la misma versión del benchmark, métrica y protocolo."
+        : "Compare results for the same task, benchmark version, metric and protocol."}</p>
+      {publicBenchmarks.length === 0 && (
+        <p class="result-status">{es ? "Aún no hay benchmarks públicos ni puntuaciones publicadas." : "Public benchmarks and scores are pending publication."}</p>
+      )}
+      {publicBenchmarks.map((benchmark) => (
+        <div class="benchmark" id={`public-benchmark-${benchmark.id}`}>
+          <h4><a href={benchmark.protocolUrl}>{benchmark.name} · {benchmark.version}</a></h4>
+          <p>{benchmark.metric} · {benchmark.direction === "higher"
+            ? (es ? "Mayor es mejor" : "Higher is better")
+            : (es ? "Menor es mejor" : "Lower is better")}</p>
+          <div class="table-scroll">
+            <table aria-label={benchmark.name}>
+              <thead><tr><th scope="col">{es ? "Entrega" : "Submission"}</th><th scope="col">{benchmark.metric}</th></tr></thead>
+              <tbody>
+                {[...benchmark.rows].sort((a, b) => benchmark.direction === "higher" ? b.score - a.score : a.score - b.score)
+                  .map(({ submission, score, evidenceUrl }) => (
+                    <tr><th scope="row"><a href={evidenceUrl}>{submission}</a></th><td>{numbers.format(score)}</td></tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ))}
+    </section>
+
+    <section class="result-panel" aria-labelledby="judging-title">
+      <h3 id="judging-title">{es ? "Puntuación final del jurado" : "Final judging scores"}</h3>
+      <p>{es
+        ? "El jurado asigna una nota por criterio. La suma ponderada determina la puntuación final sobre 100."
+        : "Judges grade each criterion. The weighted sum determines the final score out of 100."}</p>
+      <p>{es ? "Rúbrica propuesta" : "Proposed judging rubric"}</p>
+      <dl class="rubric">
+        {Object.values(rubric).map((criterion) => (
+          <div><dt>{criterion[lang]}</dt><dd>{criterion.weight}%</dd></div>
+        ))}
+      </dl>
+      {scores.length === 0 ? (
+        <p class="result-status">{es ? "Los resultados del jurado se publicarán tras la evaluación." : "Judging results are pending evaluation and publication."}</p>
+      ) : (
+        <div class="table-scroll">
+          <table aria-labelledby="judging-title">
+            <thead><tr><th scope="col">{es ? "Entrega" : "Submission"}</th><th scope="col">{es ? "Puntuación / 100" : "Score / 100"}</th></tr></thead>
+            <tbody>
+              {scores.map(({ submission, score }) => (
+                <tr><th scope="row">{submission}</th><td>{numbers.format(score)}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  </div>
+</section>
+
+<style>
+  .results {
+    padding-top: 1.75rem;
+    margin: 2.5rem 0;
+    border-top: 1px solid var(--glass-border);
+    scroll-margin-top: 6rem;
+  }
+  h2 { margin: 0 0 0.9rem; }
+  h3 { font-size: 1.27rem; margin: 0 0 0.65rem; }
+  p { margin: 0 0 0.75rem; }
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
+    align-items: start;
+    gap: 1rem;
+  }
+  .result-panel {
+    padding: clamp(1rem, 2.5vw, 1.5rem);
+    background: var(--bg-secondary);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+  }
+  .result-status {
+    margin: 0;
+    padding: 0.65rem 0.85rem;
+    background: var(--bg-tertiary);
+    border-radius: var(--radius-md);
+  }
+  .rubric { margin: 0 0 1rem; }
+  .rubric div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.36rem 0; border-bottom: 1px solid var(--glass-border); }
+  dd { margin: 0; font-weight: 700; }
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: start; padding: 0.5rem; border-bottom: 1px solid var(--glass-border); }
+  a { color: inherit; text-decoration: underline; }
+</style>

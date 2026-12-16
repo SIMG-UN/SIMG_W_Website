@@ -1,0 +1,51 @@
+---
+import { agendaSettings } from "../data/agenda";
+import { type AgendaLanguage } from "../data/agenda-schema";
+
+interface Props { lang: AgendaLanguage; }
+const { lang } = Astro.props;
+const es = lang === "es";
+const initiatives = [
+  { name: "ACERVO", es: "Desarrollo y despliegue eficiente de modelos fundacionales.", en: "Efficient development and deployment of foundation models." },
+  { name: "AIMedic", es: "Iniciativa relacionada de IA aplicada a salud.", en: "A related initiative in healthcare AI." },
+  { name: "Jikanle", es: "Iniciativa emergente en tecnología musical y del lenguaje.", en: "An emerging music and language technology initiative." },
+];
+---
+
+<section class="beyond" aria-labelledby="beyond-backprop-title">
+  <h2 id="beyond-backprop-title">Beyond BACKPROP</h2>
+  <p>{es
+    ? "SIMG es un espacio de investigación avanzada y formación académica en NLP, HPC y redes neuronales. Explora cómo convertir preguntas de investigación en aplicaciones Deep Tech."
+    : "SIMG is an advanced research and academic training environment in NLP, HPC, and neural networks. Explore how to turn research questions into practical Deep Tech applications."}</p>
+  <ul>
+    {initiatives.map(({ name, ...description }) => (
+      <li><strong>{name}</strong><p>{description[lang]}</p></li>
+    ))}
+  </ul>
+  <p>{es
+    ? "Los servicios públicos y plataformas como GOV.CO son contextos potenciales para investigar aplicaciones y evaluar su impacto."
+    : "Public services and platforms such as GOV.CO are potential contexts for researching applications and evaluating their impact."}</p>
+  <p>{es
+    ? "Si quieres seguir desarrollando modelos con SIMG, explora nuestras sesiones, mentorías académicas y posibles colaboraciones de emprendimiento. La participación está sujeta a disponibilidad y selección."
+    : "If you want to keep developing models with SIMG, explore our research sessions, academic mentoring, and potential entrepreneurial collaborations. Participation is subject to availability and selection."}</p>
+  <div class="beyond-actions">
+    <a href={`/${lang}/agenda`}>{es ? "Explorar Agenda SIMG" : "Explore SIMG Agenda"} →</a>
+    <a href={`/${lang}/research`}>{es ? "Conocer las líneas de investigación" : "Explore the research areas"} →</a>
+    {agendaSettings.researchInterestFormUrl ? (
+      <a href={agendaSettings.researchInterestFormUrl} target="_blank" rel="noopener noreferrer">
+        {es ? "Expresar interés" : "Express interest"} ↗
+      </a>
+    ) : <span>{es ? "Formulario de interés por anunciar." : "Expression-of-interest form to be announced."}</span>}
+  </div>
+</section>
+
+<style>
+  .beyond { margin: 2.5rem 0; padding: clamp(1rem, 4vw, 2rem); background: var(--bg-secondary); border: 1px solid var(--glass-border); border-radius: var(--radius-xl); }
+  h2 { margin: 0 0 0.75rem; }
+  ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 0.85rem; list-style: none; margin: 1rem 0; }
+  li { border: 1px solid var(--glass-border); border-radius: var(--radius-md); padding: 0.85rem; }
+  li p { margin: 0.3rem 0 0; }
+  .beyond-actions { display: flex; flex-wrap: wrap; gap: 0.8rem 1.4rem; }
+  a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; font-weight: 700; }
+  span { color: var(--text-secondary); }
+</style>

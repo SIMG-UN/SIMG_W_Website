@@ -1,0 +1,206 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Header from "./Header.astro";
+import AgendaCard from "./AgendaCard.astro";
+import { agendaSettings, fridayOverrides } from "../data/agenda";
+import { areaLabels, categoryLabels, type AgendaLanguage } from "../data/agenda-schema";
+import { getPublicAgenda } from "../utils/agenda-content";
+import { agendaFeedPath, siteOrigin } from "../utils/agenda-paths";
+import { bogotaDay } from "../utils/agenda-time";
+
+interface Props { lang: AgendaLanguage; }
+const { lang } = Astro.props;
+const events = await getPublicAgenda();
+const es = lang === "es";
+const root = `/${lang}/agenda`;
+const title = es ? "Agenda SIMG" : "SIMG Agenda";
+const description = es
+  ? "Sesiones de investigación, talleres y encuentros académicos de SIMG."
+  : "Research sessions, workshops, and academic events from SIMG.";
+const tabs = es ? ["Agenda", "Calendario", "Destacados"] : ["Agenda", "Calendar", "Featured"];
+const copy = es ? {
+  agenda: "Próximas actividades", past: "Actividades anteriores", all: "Todas las actividades",
+  empty: "No hay actividades publicadas que coincidan con los filtros.",
+  featured: "Eventos destacados", featuredEmpty: "No hay eventos destacados con estos filtros.",
+  dayEmpty: "No hay actividades publicadas para este día.",
+  defaultSlot: "Horario habitual · sesión individual por confirmar",
+  moved: "Fecha original · sesión reprogramada",
+  eventCount: ["actividad publicada", "actividades publicadas"],
+  previous: "Mes anterior", next: "Mes siguiente", today: "Hoy",
+  subscribe: "Suscribirse a la agenda", download: "Descargar agenda (.ics)",
+  timeFilter: "Periodo", area: "Área de investigación", category: "Categoría",
+  allAreas: "Todas las áreas", allCategories: "Todas las categorías",
+  scope: { upcoming: "Próximas", past: "Anteriores", all: "Todas" },
+} : {
+  agenda: "Upcoming events", past: "Past events", all: "All events",
+  empty: "No published events match these filters.",
+  featured: "Featured events", featuredEmpty: "No featured events match these filters.",
+  dayEmpty: "There are no published events on this day.",
+  defaultSlot: "Usual time slot · individual session unconfirmed",
+  moved: "Original date · session rescheduled",
+  eventCount: ["published event", "published events"],
+  previous: "Previous month", next: "Next month", today: "Today",
+  subscribe: "Subscribe to the agenda", download: "Download agenda (.ics)",
+  timeFilter: "Period", area: "Research area", category: "Category",
+  allAreas: "All research areas", allCategories: "All categories",
+  scope: { upcoming: "Upcoming", past: "Past", all: "All" },
+};
+const friday = agendaSettings.fridayResearch;
+const publicFeed = new URL(agendaFeedPath, siteOrigin);
+const weekday = new Intl.DateTimeFormat(lang, { weekday: "short", timeZone: "UTC" });
+const weekdays = Array.from({ length: 7 }, (_, index) => weekday.format(new Date(Date.UTC(2026, 5, 1 + index))));
+const featured = events.filter(({ featured }) => featured);
+const buildNow = Date.now();
+const isPast = (event: typeof events[number]) => event.status === "completed" || Date.parse(event.endDate) <= buildNow;
+const hasUpcoming = events.some((event) => !isPast(event));
+---
+
+<Layout title={`${title} | SIMG`} {description} canonicalUrl={new URL(root, siteOrigin).href}
+  alternateUrl={new URL(`/${es ? "en" : "es"}/agenda`, siteOrigin).href}>
+  <Header slot="header" />
+  <main class="agenda" data-agenda data-lang={lang} data-copy={JSON.stringify(copy)}
+    data-friday={JSON.stringify(friday)} data-overrides={JSON.stringify(fridayOverrides)}>
+    <header class="agenda-header">
+      <div><h1>{title}</h1><p>{description}</p></div>
+      <a href={`/${lang}/events`}>{es ? "Eventos y grabaciones" : "Events and recordings"} →</a>
+    </header>
+
+    <nav class="view-tabs" aria-label={es ? "Vistas de la agenda" : "Agenda views"} data-agenda-controls hidden>
+      {["upcoming", "calendar", "featured"].map((view, index) => (
+        <button type="button" data-agenda-view={view} aria-pressed={index === 0}>{tabs[index]}</button>
+      ))}
+    </nav>
+    <div class="agenda-filters" data-agenda-controls hidden>
+      <label>{copy.area}<select data-agenda-area>
+        <option value="">{copy.allAreas}</option>
+        {Object.entries(areaLabels).map(([key, value]) => <option value={key}>{value[lang]}</option>)}
+      </select></label>
+      <label>{copy.category}<select data-agenda-category>
+        <option value="">{copy.allCategories}</option>
+        {Object.entries(categoryLabels).map(([key, value]) => <option value={key}>{value[lang]}</option>)}
+      </select></label>
+      <label>{copy.timeFilter}<select data-agenda-scope>
+        {Object.entries(copy.scope).map(([key, label]) => <option value={key}>{label}</option>)}
+      </select></label>
+    </div>
+
+    <section class="agenda-view" data-agenda-panel="upcoming" aria-labelledby="agenda-list-title">
+      <h2 id="agenda-list-title" data-agenda-list-title>{copy.agenda}</h2>
+      <p class="empty" data-agenda-empty="upcoming" role="status" hidden={hasUpcoming}>{copy.empty}</p>
+      <ul class="agenda-list" data-agenda-list>
+        {events.map((event) => (
+          <li hidden={isPast(event)} data-agenda-entry data-id={event.id}
+            data-start={event.startDate} data-end={event.endDate} data-status={event.status}
+            data-day={bogotaDay(event.startDate)} data-through={bogotaDay(new Date(Date.parse(event.endDate) - 1))}
+            data-original={event.recurringSchedule?.originalDate} data-category={event.category}
+            data-areas={event.researchArea.join(" ")} data-title={event.title[lang]}>
+            <AgendaCard {event} {lang} prominent={event.featured && event.status === "confirmed"} />
+          </li>
+        ))}
+      </ul>
+      <aside class="recurring">
+        <div class="friday-tile"><span>{es ? "VIE" : "FRI"}</span><strong>{friday.startTime}</strong></div>
+        <div>
+          <h3>{friday.title[lang]}</h3>
+          <p>{es ? "Viernes" : "Fridays"} · {friday.startTime}–{friday.endTime} COT</p>
+          <p>{copy.defaultSlot}</p>
+        </div>
+      </aside>
+    </section>
+
+    <section class="agenda-view" data-agenda-panel="calendar" aria-labelledby="agenda-calendar-title" hidden>
+      <h2 id="agenda-calendar-title">{tabs[1]}</h2>
+      <div class="calendar-layout">
+        <div class="calendar-frame">
+          <div class="calendar-bar">
+            <button type="button" data-agenda-prev aria-label={copy.previous}>←</button>
+            <h3 aria-live="polite" data-agenda-month></h3>
+            <button type="button" data-agenda-next aria-label={copy.next}>→</button>
+          </div>
+          <div class="calendar-grid weekdays" aria-hidden="true">
+            {weekdays.map((day) => <span>{day}</span>)}
+          </div>
+          <div class="calendar-grid dates" data-agenda-grid></div>
+          <button type="button" data-agenda-today class="today">{copy.today}</button>
+        </div>
+        <div class="day-frame">
+          <h3 data-agenda-day-heading aria-live="polite"></h3>
+          <p class="empty" data-agenda-day-empty>{copy.dayEmpty}</p>
+          <ul data-agenda-day-events class="day-events"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="agenda-view" data-agenda-panel="featured" aria-labelledby="agenda-featured-title" hidden>
+      <h2 id="agenda-featured-title">{copy.featured}</h2>
+      <p class="empty" data-agenda-empty="featured" role="status" hidden={featured.length > 0}>{copy.featuredEmpty}</p>
+      <ul class="agenda-list">
+        {featured.map((event) => <li data-agenda-featured={event.id}><AgendaCard {event} {lang} prominent /></li>)}
+      </ul>
+    </section>
+
+    <aside class="agenda-export">
+      <h2>{es ? "Calendario público SIMG" : "SIMG public calendar"}</h2>
+      <p>{es ? "Incluye actividades publicadas con fecha confirmada. Los horarios habituales aparecen solo en la agenda web."
+        : "Includes published events with confirmed dates. Usual time slots appear only in the web agenda."}</p>
+      <a href={agendaFeedPath} download>{copy.download} ↓</a>
+      <a href={publicFeed.href.replace(/^https:/, "webcal:")}>{copy.subscribe} ↗</a>
+      <span class="feed-address">{publicFeed.href}</span>
+    </aside>
+  </main>
+</Layout>
+
+<script>
+  import { initializeAgenda } from "../utils/agenda-client";
+  for (const root of document.querySelectorAll<HTMLElement>("[data-agenda]")) initializeAgenda(root);
+</script>
+
+<style>
+  .agenda { max-width: 1080px; padding: clamp(1rem, 4vw, 2.5rem) clamp(1rem, 4vw, 2rem) 4rem; }
+  .agenda [hidden] { display: none !important; }
+  .agenda-header { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: end; gap: 0.65rem; margin: 0 0 1.15rem; }
+  h1 { font-size: clamp(2.25rem, 5vw, 3.7rem); line-height: 1.08; margin: 0 0 0.35rem; letter-spacing: -0.045em; }
+  .agenda-header p, .recurring p, .agenda-export p { margin: 0; }
+  .agenda-header a, .agenda-export a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
+  .view-tabs { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.9rem; }
+  :is(.view-tabs, .calendar-frame) button { background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--glass-border); border-radius: 0.55rem; font: inherit; cursor: pointer; padding: 0.45rem 0.75rem; }
+  .view-tabs button { border-radius: var(--radius-full); }
+  .view-tabs button[aria-pressed="true"] { color: #142533; background: #f4c542; border-color: #f4c542; font-weight: 750; }
+  .agenda-filters { display: grid; grid-template-columns: 1fr 1fr 0.7fr; gap: 0.6rem; margin-bottom: 1.25rem; }
+  .agenda-filters label { display: grid; gap: 0.2rem; min-width: 0; color: var(--text-secondary); font-size: 0.8rem; }
+  .agenda-filters select { width: 100%; min-height: 2.5rem; padding-inline: 0.5rem; background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--glass-border); border-radius: 0.4rem; font: inherit; }
+  .agenda-view { padding: 0; }
+  h2 { margin: 0 0 0.55rem; font-size: 1.35rem; }
+  h3 { font-size: 1rem; margin: 0; }
+  .agenda-list, .day-events { display: grid; gap: 0.65rem; list-style: none; }
+  .empty { padding: 0.65rem 0.85rem; background: var(--bg-secondary); border: 1px solid var(--glass-border); border-radius: var(--radius-md); }
+  .recurring { display: flex; gap: 0.8rem; align-items: center; padding: 0.9rem 1rem; background: var(--bg-secondary); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); margin-top: 1rem; }
+  .friday-tile { display: grid; padding: 0.45rem 0.55rem; border-radius: 0.5rem; background: var(--bg-tertiary); color: var(--text-primary); text-align: center; }
+  .friday-tile span, .recurring p { color: var(--text-secondary); font-size: 0.82rem; }
+  .calendar-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 0.8rem; align-items: start; }
+  .calendar-frame, .day-frame { min-width: 0; padding: 0.85rem; background: var(--bg-secondary); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); }
+  .calendar-bar { display: flex; justify-content: space-between; gap: 0.45rem; align-items: center; margin-bottom: 0.7rem; }
+  .calendar-bar h3 { text-transform: capitalize; text-align: center; }
+  .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.26rem; }
+  .weekdays { text-align: center; color: var(--text-secondary); font-size: 0.8rem; text-transform: capitalize; margin-bottom: 0.28rem; }
+  .dates :global(button) { font: inherit; padding: 0.22rem 0; min-width: 0; min-height: 2.75rem; text-align: center; }
+  .dates :global(button[aria-pressed="true"]) { outline: 2px solid #b68117; outline-offset: -1px; }
+  .dates :global(button[aria-current="date"]) { font-weight: 800; }
+  .dates :global(.has-event) { background: #1a5278; color: #fff; }
+  .dates :global(.usual-slot) { border-style: dashed; border-color: var(--text-tertiary); }
+  .dates :global(small) { font-size: 0.66rem; display: block; min-height: 1em; line-height: 1; }
+  .today { margin-top: 0.7rem; }
+  .day-frame h3 { margin-bottom: 0.65rem; text-transform: capitalize; }
+  .day-frame :global(.calendar-notice) { border-inline-start: 2px solid #f4c542; padding: 0.45rem 0.55rem; background: var(--bg-tertiary); font-size: 0.86rem; }
+  .day-events :global(.agenda-card.prominent) { display: block; }
+  .day-events :global(.card-art) { display: none; }
+  .day-events :global(.agenda-card h3) { font-size: 1.02rem; margin: 0.25rem 0; text-transform: none; }
+  .agenda-export { margin-top: 1.55rem; border-top: 1px solid var(--glass-border); padding-top: 1rem; }
+  .agenda-export a { display: inline-block; margin: 0.45rem 0.85rem 0 0; font-size: 0.92rem; }
+  .feed-address { display: block; margin-top: 0.35rem; color: var(--text-secondary); font-size: 0.8rem; overflow-wrap: anywhere; }
+  @media (max-width: 650px) {
+    .calendar-layout { grid-template-columns: minmax(0, 1fr); }
+    .agenda-filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .agenda-header { align-items: start; }
+  }
+</style>

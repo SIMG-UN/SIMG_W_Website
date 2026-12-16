@@ -1,0 +1,86 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import Header from "../../../components/Header.astro";
+import { getPublicAgenda } from "../../../utils/agenda-content";
+import { agendaEventPath, agendaIcsPath, siteOrigin } from "../../../utils/agenda-paths";
+import { agendaDateTime, agendaGoogleCalendar, agendaLocation, canExportEvent } from "../../../utils/agenda-time";
+import { areaLabels, categoryLabels, eventStatusLabels, registrationLabels, type AgendaEvent, type AgendaLanguage } from "../../../data/agenda-schema";
+
+export async function getStaticPaths() {
+  const events = (await getPublicAgenda()).filter(({ id }) => id !== "sovereign-ai-hackathon-2026");
+  return ["en", "es"].flatMap((lang) => events.map((event) => ({ params: { lang, slug: event.slug }, props: { event } })));
+}
+
+interface Props { event: AgendaEvent; }
+const { event } = Astro.props;
+const lang = Astro.params.lang as AgendaLanguage;
+const es = lang === "es";
+const title = event.title[lang];
+const description = event.description[lang];
+const { date, hours } = agendaDateTime(event, lang);
+const location = agendaLocation(event, lang);
+const canonicalUrl = new URL(agendaEventPath(event, lang), siteOrigin).href;
+const alternateUrl = new URL(agendaEventPath(event, es ? "en" : "es"), siteOrigin).href;
+const isPast = Date.parse(event.endDate) <= Date.now() || event.status === "completed";
+const registration = isPast || !canExportEvent(event) ? "closed" : event.registrationStatus;
+---
+
+<Layout title={`${title} | SIMG Agenda`} {description} {canonicalUrl} {alternateUrl}>
+  <Fragment slot="head">
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    {event.coverImage && <meta property="og:image" content={new URL(event.coverImage, siteOrigin).href} />}
+  </Fragment>
+  <Header slot="header" />
+  <main class="agenda-detail">
+    <a href={`/${lang}/agenda`}>← {es ? "Volver a la agenda" : "Back to the agenda"}</a>
+    <p class="detail-label">{categoryLabels[event.category][lang]} · {eventStatusLabels[event.status][lang]}</p>
+    <h1>{title}</h1>
+    <p><time datetime={event.startDate}>{date}</time> · {hours}</p>
+    {location && <p>{location}</p>}
+    {event.status === "rescheduled" && event.recurringSchedule && (
+      <p>{es ? "Fecha original" : "Original date"} · <time datetime={event.recurringSchedule.originalDate}>{event.recurringSchedule.originalDate}</time></p>
+    )}
+    {event.coverImage && <img src={event.coverImage} alt="" width="900" height="500" />}
+    <p>{description}</p>
+    {event.topic && <p><strong>{es ? "Tema" : "Topic"}</strong> · {event.topic[lang]}</p>}
+    {event.researchArea.length > 0 && <p>{event.researchArea.map((area) => areaLabels[area][lang]).join(" · ")}</p>}
+    {event.speakers.length > 0 && <p><strong>{es ? "Presenta" : "Presenter"}</strong> · {event.speakers.join(" · ")}</p>}
+    <p><strong>{es ? "Organiza" : "Organizer"}</strong> · {event.organizer}</p>
+    {event.collaborators.length > 0 && <p><strong>{es ? "Colaboran" : "Collaborators"}</strong> · {event.collaborators.join(" · ")}</p>}
+    <p>{registrationLabels[registration][lang]}</p>
+    <div class="detail-links">
+      {registration === "open" && event.registrationUrl && (
+        <a href={event.registrationUrl} target="_blank" rel="noopener noreferrer">{es ? "Inscribirse" : "Register"} ↗</a>
+      )}
+      {!isPast && canExportEvent(event) && event.location.onlineUrl && (
+        <a href={event.location.onlineUrl} target="_blank" rel="noopener noreferrer">{es ? "Unirse en línea" : "Join online"} ↗</a>
+      )}
+      {canExportEvent(event) && (
+        <>
+          <a href={agendaGoogleCalendar(event, lang)} target="_blank" rel="noopener noreferrer">Google Calendar ↗</a>
+          <a href={agendaIcsPath(event)} download>{es ? "Descargar ICS" : "Download ICS"}</a>
+        </>
+      )}
+    </div>
+    {event.resources.length > 0 && (
+      <section class="detail-resources">
+        <h2>{es ? "Recursos" : "Resources"}</h2>
+        <ul>{event.resources.map(({ label, url }) => <li><a href={url}>{label[lang]}</a></li>)}</ul>
+      </section>
+    )}
+  </main>
+</Layout>
+
+<style>
+  .agenda-detail { max-width: 58rem; padding: clamp(1rem, 4vw, 3rem) 1.25rem 4rem; }
+  .detail-label { margin-top: 1.25rem; font-size: 0.8rem; font-weight: 750; text-transform: uppercase; letter-spacing: 0.05em; }
+  h1 { margin: 0 0 0.9rem; line-height: 1.12; }
+  img { display: block; width: 100%; max-height: 26rem; object-fit: cover; border-radius: var(--radius-lg); margin-bottom: 1rem; }
+  a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
+  .detail-links { display: flex; flex-wrap: wrap; gap: 0.65rem 1.25rem; }
+  .detail-resources { padding: 1rem 0; margin-top: 1rem; }
+  ul { padding-left: 1.3rem; }
+</style>

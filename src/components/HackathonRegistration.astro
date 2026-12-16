@@ -1,13 +1,20 @@
 ---
-import { calendarPath, getCalendarUrl, hackathon, type HackathonLanguage } from "../data/hackathon";
+import { calendarPath, eventTitle, getCalendarUrl, hackathon, type HackathonLanguage } from "../data/hackathon";
+import { withCampaign } from "../utils/backprop-links";
+import { backpropEvent } from "../data/agenda";
+import { registrationLabels } from "../data/agenda-schema";
+import { canExportEvent } from "../utils/agenda-time";
 
 interface Props { lang: HackathonLanguage; }
 const { lang } = Astro.props;
 const es = lang === "es";
+const calendarAvailable = canExportEvent(backpropEvent);
+const registration = !calendarAvailable || Date.parse(backpropEvent.endDate) <= Date.now()
+  ? "closed" : backpropEvent.registrationStatus;
 const copy = es ? {
   heading: "Inscripción general",
   description: "Reserva en Luma tu asistencia a las charlas. Para competir se requiere una inscripción técnica adicional.",
-  embed: "Inscripción al Hackathon de IA Soberana 2026 en Luma",
+  embed: `Inscripción a ${eventTitle} en Luma`,
   link: "Abrir evento en Luma",
   competitor: "Inscríbete para competir",
   pending: "Formulario para competidores pendiente.",
@@ -16,7 +23,7 @@ const copy = es ? {
 } : {
   heading: "General registration",
   description: "Register through Luma to attend the talks. Competitors also need to complete a separate technical registration.",
-  embed: "Sovereign AI Hackathon 2026 registration on Luma",
+  embed: `${eventTitle} registration on Luma`,
   link: "Open event on Luma",
   competitor: "Register to compete",
   pending: "Competitor form coming soon.",
@@ -27,24 +34,43 @@ const copy = es ? {
 
 <section id="hackathon-registration" class="registration" aria-labelledby="hackathon-registration-title">
   <h2 id="hackathon-registration-title">{copy.heading}</h2>
-  <p>{copy.description}</p>
-  <a class="luma-link" href={hackathon.lumaUrl} target="_blank" rel="noopener noreferrer">{copy.link} ↗</a>
-  <iframe
-    src={hackathon.lumaEmbedUrl}
-    title={copy.embed}
-    width="600"
-    height="450"
-    loading="lazy"
-    allow="fullscreen; payment"
-  ></iframe>
+  <p>{registration === "open" ? copy.description : registrationLabels[registration][lang]}</p>
+  {registration === "open" && hackathon.lumaArtworkOutOfSync && <p class="venue-note">{es
+    ? "El afiche de Luma puede mostrar una sede anterior. Consulta la dirección indicada en esta página."
+    : "The Luma poster may show an earlier venue. Use the address shown on this page."}</p>}
+  {registration === "open" && <a class="luma-link" data-backprop-luma href={withCampaign(hackathon.lumaUrl, "simg")} target="_blank" rel="noopener noreferrer">{copy.link} ↗</a>}
+  {registration === "open" && hackathon.showRegistrationEmbed && (
+    <iframe
+      src={withCampaign(hackathon.lumaEmbedUrl, "simg")}
+      data-backprop-luma
+      title={copy.embed}
+      width="600"
+      height="450"
+      loading="lazy"
+      allow="fullscreen; payment"
+    ></iframe>
+  )}
   <div class="registration-links">
-    {hackathon.competitorFormUrl ? (
+    {registration === "open" && (hackathon.competitorFormUrl ? (
       <a href={hackathon.competitorFormUrl} target="_blank" rel="noopener noreferrer">{copy.competitor}</a>
-    ) : <span>{copy.pending}</span>}
-    <a href={getCalendarUrl(lang)} target="_blank" rel="noopener noreferrer">{copy.calendar}</a>
-    <a href={calendarPath} download>{copy.download}</a>
+    ) : <span>{copy.pending}</span>)}
+    {calendarAvailable && <a href={getCalendarUrl(lang)} target="_blank" rel="noopener noreferrer">{copy.calendar}</a>}
+    {calendarAvailable && <a href={calendarPath} download>{copy.download}</a>}
   </div>
 </section>
+
+<script>
+  import { getCampaignSource, withCampaign } from "../utils/backprop-links";
+
+  const source = getCampaignSource(window.location.href);
+  document.querySelectorAll<HTMLAnchorElement | HTMLIFrameElement>("[data-backprop-luma]").forEach((link) => {
+    if (link instanceof HTMLAnchorElement) {
+      link.href = withCampaign(link.href, source);
+    } else if (source !== "simg") {
+      link.src = withCampaign(link.src, source);
+    }
+  });
+</script>
 
 <style>
   .registration {
@@ -59,6 +85,7 @@ const copy = es ? {
   h2 { margin: 0 0 0.45rem; }
   p { margin: 0 0 0.65rem; color: var(--text-secondary); }
   .luma-link { display: inline-block; margin-bottom: 0.85rem; font-weight: 700; }
+  .venue-note { border-inline-start: 2px solid #f4c542; padding-inline-start: 0.7rem; }
 
   iframe {
     display: block;

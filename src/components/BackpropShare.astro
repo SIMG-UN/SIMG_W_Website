@@ -1,0 +1,71 @@
+---
+import { eventTitle, getPublicEventUrl, hackathon, type HackathonLanguage } from "../data/hackathon";
+import { withCampaign } from "../utils/backprop-links";
+
+interface Props { lang: HackathonLanguage; }
+const { lang } = Astro.props;
+const es = lang === "es";
+const url = getPublicEventUrl(lang);
+const instagramUrl = withCampaign(url, "instagram");
+const whatsappText = `${eventTitle} · ${withCampaign(url, "whatsapp")}`;
+const linkedinUrl = new URL("https://www.linkedin.com/sharing/share-offsite/");
+linkedinUrl.searchParams.set("url", withCampaign(url, "linkedin"));
+---
+
+<section class="share" aria-labelledby="backprop-share-title">
+  <h2 id="backprop-share-title">{es ? "Comparte BACKPROP" : "Share BACKPROP"}</h2>
+  <div class="share-links">
+    <a href={linkedinUrl.href} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+    <a href={`https://wa.me/?text=${encodeURIComponent(whatsappText)}`} target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>
+    <details>
+      <summary>Instagram</summary>
+      <label>
+        {es ? "Enlace para historias o biografía" : "Link for Stories or bio"}
+        <input type="url" value={instagramUrl} readonly data-instagram-link />
+      </label>
+      <button type="button" data-copy-instagram hidden>{es ? "Copiar enlace" : "Copy link"}</button>
+      <a href={`/images/events/${hackathon.slug}/og-image.png`} download>
+        {es ? "Descargar imagen" : "Download artwork"}
+      </a>
+      <p role="status" data-copy-status data-success={es ? "Enlace copiado." : "Link copied."}></p>
+    </details>
+  </div>
+</section>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>("[data-copy-instagram]");
+  const input = document.querySelector<HTMLInputElement>("[data-instagram-link]");
+  const status = document.querySelector<HTMLElement>("[data-copy-status]");
+  if (button && input && status && navigator.clipboard) {
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(input.value);
+        status.textContent = status.dataset.success ?? "";
+      } catch {
+        input.focus();
+        input.select();
+      }
+    });
+  }
+</script>
+
+<style>
+  .share { margin-top: 2.5rem; }
+  h2 { margin-bottom: 0.75rem; }
+  .share-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.75rem 1.4rem; }
+  a, summary { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
+  summary { cursor: pointer; }
+  label { display: block; margin: 0.55rem 0; }
+  input {
+    display: block;
+    max-width: 100%;
+    width: 23rem;
+    padding: 0.45rem;
+    color: var(--text-primary);
+    background: var(--bg-secondary);
+    border: 1px solid var(--glass-border);
+  }
+  button { margin: 0 0.75rem 0.25rem 0; cursor: pointer; }
+  [role="status"] { margin: 0; }
+</style>

@@ -1,0 +1,186 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { eventTitle, getEventPath, type HackathonLanguage } from "../data/hackathon";
+
+interface Props {
+  lang: HackathonLanguage;
+  entries: CollectionEntry<"modelLab">[];
+  entry?: CollectionEntry<"modelLab">;
+}
+
+const { lang, entries, entry } = Astro.props;
+const es = lang === "es";
+const root = `/${lang}/model-lab`;
+const groups = [
+  { id: "guides", title: es ? "Guías de desarrollo" : "Development guides" },
+  { id: "briefs", title: es ? "Fichas técnicas" : "Technical briefs" },
+] as const;
+const rendered = entry ? await entry.render() : undefined;
+const Content = rendered?.Content;
+const headings = rendered?.headings.filter(({ depth }) => depth === 2) ?? [];
+const model = entry?.data.model;
+const specifications = [
+  [es ? "Arquitectura" : "Architecture", model?.architecture],
+  [es ? "Licencia" : "License", model?.license],
+  [es ? "Datos" : "Data", model?.data],
+  [es ? "Cómputo" : "Compute", model?.compute],
+  [es ? "Protocolo de evaluación" : "Evaluation protocol", model?.protocol],
+];
+const pending = es ? "Pendiente de publicación" : "Pending publication";
+---
+
+<main class="model-lab">
+  <div class="lab-layout">
+    <nav class="lab-nav" aria-label={es ? "Guías de Model Lab" : "Model Lab navigation"}>
+      <a class="nav-home" href={root} aria-current={entry ? undefined : "page"}>Model Lab</a>
+      {groups.map(({ id, title }) => (
+        <div class="nav-group">
+          <h2>{title}</h2>
+          <ul>
+            {entries.filter(({ data }) => data.section === id).map(({ data }) => (
+              <li><a href={`${root}/${data.translationKey}`}
+                aria-current={entry?.data.translationKey === data.translationKey ? "page" : undefined}>{data.title}</a></li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      <a class="event-nav" href={getEventPath(lang)}>{eventTitle} →</a>
+    </nav>
+
+    {entry && Content ? (
+      <article class="doc">
+        <header>
+          <p class="eyebrow">Model Lab / {groups.find(({ id }) => id === entry.data.section)?.title}</p>
+          <h1>{entry.data.title}</h1>
+          <p class="description">{entry.data.description}</p>
+        </header>
+        {model && (
+          <section class="model-spec" aria-labelledby="model-spec-title">
+            <h2 id="model-spec-title">{es ? "Ficha del modelo" : "Model specification"}</h2>
+            <dl>
+              <div><dt>{es ? "Estado" : "Status"}</dt><dd>{model.status === "available" ? (es ? "Disponible" : "Available") : pending}</dd></div>
+              <div><dt>{es ? "Código" : "Code"}</dt><dd>{model.repository ? <a href={model.repository}>{es ? "Repositorio" : "Repository"}</a> : pending}</dd></div>
+              <div><dt>Checkpoint</dt><dd>{model.checkpoint ? <a href={model.checkpoint}>{es ? "Abrir checkpoint" : "Open checkpoint"}</a> : pending}</dd></div>
+              {specifications.map(([label, value]) => (
+                <div><dt>{label}</dt><dd>{value ?? pending}</dd></div>
+              ))}
+            </dl>
+          </section>
+        )}
+        {headings.length > 1 && (
+          <nav class="doc-toc" aria-label={es ? "En esta página" : "On this page"}>
+            <p>{es ? "En esta página" : "On this page"}</p>
+            <ul>{headings.map(({ slug, text }) => <li><a href={`#${slug}`}>{text}</a></li>)}</ul>
+          </nav>
+        )}
+        <div class="prose"><Content /></div>
+      </article>
+    ) : (
+      <div class="lab-index">
+        <header class="lab-hero">
+          <p class="eyebrow">SIMG / {es ? "Documentación técnica" : "Technical documentation"}</p>
+          <h1>Model Lab</h1>
+          <p class="description">{es
+            ? "Entrena, adapta y evalúa modelos. Registra tus datos, métricas y comandos para que alguien más pueda reproducir el experimento."
+            : "Train, adapt and evaluate models. Record your data, metrics and commands so someone else can reproduce the experiment."}</p>
+          <a class="lab-button" href={`${root}/quickstart`}>{es ? "Inicia con un experimento" : "Start an experiment"} →</a>
+        </header>
+        {groups.map(({ id, title }) => (
+          <section class="lab-section" aria-labelledby={`lab-${id}`}>
+            <h2 id={`lab-${id}`}>{title}</h2>
+            <div class="lab-cards">
+              {entries.filter(({ data }) => data.section === id).map(({ data }) => (
+                <a class="lab-card" href={`${root}/${data.translationKey}`}>
+                  <h3>{data.title} <span aria-hidden="true">↗</span></h3>
+                  <p>{data.description}</p>
+                  {data.model?.status === "planned" && <span class="spec-status">{pending}</span>}
+                </a>
+              ))}
+            </div>
+          </section>
+        ))}
+        <p class="event-link"><a href={`${getEventPath(lang)}#results`}>
+          {es ? "Ver evaluación y resultados de BACKPROP" : "View BACKPROP evaluation and results"} →
+        </a></p>
+      </div>
+    )}
+  </div>
+</main>
+
+<style>
+  .model-lab {
+    max-width: 1240px;
+    margin: auto;
+    padding: clamp(1rem, 4vw, 2.5rem) clamp(1rem, 4vw, 2rem) 4rem;
+  }
+  .lab-layout {
+    display: grid;
+    grid-template-columns: 13.5rem minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(1.25rem, 4vw, 3rem);
+  }
+  .lab-nav {
+    background: var(--bg-secondary);
+    padding: 1rem;
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+  }
+  .lab-nav a { display: block; color: inherit; padding: 0.38rem 0.55rem; border-radius: 0.35rem; }
+  .lab-nav a:hover, .lab-nav [aria-current="page"] { background: var(--bg-tertiary); text-decoration: underline; }
+  .nav-home { font-size: 1.15rem; font-weight: 800; }
+  .nav-group { margin: 1rem 0; }
+  .nav-group h2 { margin: 0 0 0.35rem; padding: 0 0.55rem; color: var(--text-secondary); font-size: 0.83rem; }
+  .nav-group ul, .doc-toc ul { list-style: none; margin: 0; padding: 0; }
+  .event-nav { border-top: 1px solid var(--glass-border); }
+  .lab-hero {
+    padding: clamp(1.25rem, 4vw, 3rem);
+    color: #fff;
+    background: linear-gradient(115deg, #0b1a2e, #103953);
+    border: 1px solid #547787;
+    border-radius: var(--radius-xl);
+  }
+  .eyebrow { margin: 0 0 0.6rem; font-size: 0.78rem; font-weight: 750; letter-spacing: 0.09em; text-transform: uppercase; }
+  .lab-hero .eyebrow { color: #f4c542; }
+  .model-lab h1 { margin: 0; font-size: clamp(2.25rem, 6vw, 4.75rem); line-height: 1.07; letter-spacing: -0.045em; }
+  .lab-hero h1 { color: inherit; background: none; -webkit-text-fill-color: currentColor; }
+  .description { max-width: 62ch; margin: 0.8rem 0 1rem; font-size: 1.07rem; }
+  .lab-hero .description { color: #dceaf4; }
+  .lab-button { display: inline-block; padding: 0.55rem 0.9rem; border-radius: var(--radius-md); background: #f4c542; color: #122334; font-weight: 800; }
+  .lab-button:hover { background: #ffe175; color: #122334; }
+  .lab-section { margin: 2rem 0; }
+  .lab-section h2 { margin: 0 0 0.75rem; font-size: 1.45rem; }
+  .lab-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr)); gap: 0.85rem; }
+  .lab-card {
+    padding: 0.9rem 1rem;
+    background: var(--bg-secondary);
+    color: inherit;
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+  }
+  .lab-card:hover { border-color: var(--text-tertiary); color: inherit; }
+  .lab-card h3 { margin: 0 0 0.35rem; font-size: 1.06rem; }
+  .lab-card:hover h3 { text-decoration: underline; }
+  .lab-card p { margin: 0; font-size: 0.92rem; }
+  .spec-status { display: inline-block; margin-top: 0.65rem; font-size: 0.8rem; color: var(--text-secondary); }
+  .event-link a, .doc a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
+  .doc > header { border-bottom: 1px solid var(--glass-border); padding-bottom: 0.75rem; }
+  .doc h1 { font-size: clamp(2.1rem, 5vw, 3.75rem); }
+  .model-spec, .doc-toc { padding: 0.9rem 1rem; margin: 1.25rem 0; border-radius: var(--radius-lg); background: var(--bg-secondary); border: 1px solid var(--glass-border); }
+  .model-spec h2 { margin: 0 0 0.45rem; font-size: 1.2rem; }
+  .model-spec dl { margin: 0; }
+  .model-spec dl div { display: grid; grid-template-columns: minmax(7.5rem, 1fr) 2fr; gap: 0.65rem; padding: 0.3rem 0; }
+  .model-spec dd { margin: 0; color: var(--text-secondary); overflow-wrap: anywhere; }
+  .doc-toc p { margin: 0 0 0.4rem; font-weight: 700; }
+  .doc-toc li { padding: 0.15rem 0; }
+  .prose { max-width: 72ch; }
+  .prose :global(h2) { margin: 1.6rem 0 0.6rem; font-size: 1.45rem; scroll-margin-top: 6rem; }
+  .prose :global(ul), .prose :global(ol) { padding-inline-start: 1.45rem; margin-bottom: 1rem; }
+  .prose :global(li) { margin: 0.4rem 0; }
+  .prose :global(pre) { overflow-x: auto; padding: 0.9rem; border-radius: var(--radius-md); }
+  .prose :global(pre code) { padding: 0; background: none; border: 0; color: inherit; }
+  .prose :global(a) { overflow-wrap: anywhere; }
+  @media (max-width: 760px) {
+    .lab-layout { grid-template-columns: minmax(0, 1fr); }
+    .lab-nav { order: 1; }
+  }
+</style>

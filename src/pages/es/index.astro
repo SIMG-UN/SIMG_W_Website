@@ -1,6 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import Header from "../../components/Header.astro";
+import BackpropAnnouncement from "../../components/BackpropAnnouncement.astro";
 import SponsorCarousel from "../../components/SponsorCarousel.astro";
 import { getCollection } from "astro:content";
 
@@ -17,6 +18,7 @@ const latestResearch = researchProjects
 
 <Layout title="Inicio | SIMG - Investigación en IA Generativa">
   <Header slot="header" />
+  <BackpropAnnouncement lang="es" />
   
   <!-- Hero Section - Mistral Style -->
   <section class="hero">
@@ -42,7 +44,7 @@ const latestResearch = researchProjects
           <a href="/es/research" class="button button-primary button-large">
             <span>Ver Investigación</span>
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-              <path d="M4 10H16M16 10L10 4M16 10L10 16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+              <path d="M4 10H16M16 10L10 4M16 10L10 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </a>
           <a href="/es/about" class="button button-secondary button-large">
@@ -101,11 +103,11 @@ const latestResearch = researchProjects
           <div class="feature-icon">
             <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
               <rect width="40" height="40" rx="12" fill="url(#gradient1)"/>
-              <path d="M20 12L28 16V24L20 28L12 24V16L20 12Z" stroke="white" strokeWidth="2" strokeLinejoin="round"/>
+              <path d="M20 12L28 16V24L20 28L12 24V16L20 12Z" stroke="white" stroke-width="2" stroke-linejoin="round"/>
               <defs>
                 <linearGradient id="gradient1" x1="0" y1="0" x2="40" y2="40">
-                  <stop stopColor="#F4C542"/>
-                  <stop offset="1" stopColor="#d97706"/>
+                  <stop stop-color="#F4C542"/>
+                  <stop offset="1" stop-color="#d97706"/>
                 </linearGradient>
               </defs>
             </svg>
@@ -121,12 +123,12 @@ const latestResearch = researchProjects
           <div class="feature-icon">
             <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
               <rect width="40" height="40" rx="12" fill="url(#gradient2)"/>
-              <circle cx="20" cy="20" r="6" stroke="white" strokeWidth="2"/>
+              <circle cx="20" cy="20" r="6" stroke="white" stroke-width="2"/>
               <circle cx="20" cy="20" r="3" fill="white"/>
               <defs>
                 <linearGradient id="gradient2" x1="0" y1="0" x2="40" y2="40">
-                  <stop stopColor="#2E6DB4"/>
-                  <stop offset="1" stopColor="#8b5cf6"/>
+                  <stop stop-color="#2E6DB4"/>
+                  <stop offset="1" stop-color="#8b5cf6"/>
                 </linearGradient>
               </defs>
             </svg>
@@ -142,11 +144,11 @@ const latestResearch = researchProjects
           <div class="feature-icon">
             <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
               <rect width="40" height="40" rx="12" fill="url(#gradient3)"/>
-              <path d="M12 20H28M20 12V28" stroke="white" strokeWidth="2" strokeLinecap="round"/>
+              <path d="M12 20H28M20 12V28" stroke="white" stroke-width="2" stroke-linecap="round"/>
               <defs>
                 <linearGradient id="gradient3" x1="0" y1="0" x2="40" y2="40">
-                  <stop stopColor="#F4C542"/>
-                  <stop offset="1" stopColor="#e11d48"/>
+                  <stop stop-color="#F4C542"/>
+                  <stop offset="1" stop-color="#e11d48"/>
                 </linearGradient>
               </defs>
             </svg>
@@ -173,7 +175,7 @@ const latestResearch = researchProjects
           <a href="/es/research" class="button button-ghost">
             Ver Todo
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <path d="M3 8H13M13 8L8 3M13 8L8 13" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+              <path d="M3 8H13M13 8L8 3M13 8L8 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
             </svg>
           </a>
         </div>

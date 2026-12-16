@@ -3,6 +3,9 @@ import HackathonHero from "./HackathonHero.astro";
 import HackathonRegistration from "./HackathonRegistration.astro";
 import HackathonPreparation from "./HackathonPreparation.astro";
 import HackathonCommunities from "./HackathonCommunities.astro";
+import BackpropResults from "./BackpropResults.astro";
+import BackpropShare from "./BackpropShare.astro";
+import BeyondBackprop from "./BeyondBackprop.astro";
 import { hackathon, schedule, verticals, type HackathonLanguage } from "../data/hackathon";
 
 interface Props { lang: HackathonLanguage; }
@@ -10,38 +13,21 @@ const { lang } = Astro.props;
 const es = lang === "es";
 const copy = es ? {
   back: "Volver a eventos",
-  challenges: "Explora los retos",
+  challenges: "Áreas de preparación",
   schedule: "Agenda preliminar",
-  scheduleNote: "Los horarios de cada actividad están por confirmar.",
-  evaluation: "Competencia y evaluación",
-  evaluationIntro: "Se valorarán mejoras sobre un modelo de referencia, experimentos reproducibles y su relevancia para el dominio o los contextos latinoamericanos.",
-  criteria: [
-    "Desempeño y mejora del benchmark",
-    "Metodología de entrenamiento y adaptación",
-    "Relevancia específica o latinoamericana",
-    "Reproducibilidad y eficiencia computacional",
-    "Seguridad, privacidad e IA responsable",
-  ],
+  scheduleNote: "Horario propuesto en hora de Colombia (COT). Los responsables y los bloques están sujetos a confirmación.",
+  topicNote: "Consulta las fichas de Model Lab. El formato definitivo de los retos está por confirmar.",
   contact: "Contacto",
   contactIntro: "Para preguntas sobre mentoría, alianzas o participación:",
 } : {
   back: "Back to events",
-  challenges: "Explore the challenges",
+  challenges: "Areas to prepare for",
   schedule: "Preliminary schedule",
-  scheduleNote: "Individual session times are to be confirmed.",
-  evaluation: "Competition and evaluation",
-  evaluationIntro: "Submissions will be assessed on improvements over a baseline, reproducible experiments and their relevance to the domain or to Latin American contexts.",
-  criteria: [
-    "Benchmark performance and improvement",
-    "Training and adaptation methodology",
-    "Domain-specific or Latin American relevance",
-    "Reproducibility and computational efficiency",
-    "Safety, privacy and responsible AI",
-  ],
+  scheduleNote: "Proposed schedule in Colombia time (COT). Session times and leads are subject to confirmation.",
+  topicNote: "See the Model Lab briefs. The final challenge format is pending confirmation.",
   contact: "Contact",
   contactIntro: "For questions about mentoring, partnerships or participation:",
 };
-const weights = [35, 25, 20, 10, 10];
 ---
 
 <main class="hackathon-page">
@@ -57,10 +43,11 @@ const weights = [35, 25, 20, 10, 10];
 
   <section class="content-section" aria-labelledby="challenge-title">
     <h2 id="challenge-title">{copy.challenges}</h2>
+    <p>{copy.topicNote}</p>
     <div class="vertical-grid">
       {verticals.map((item) => (
         <article class="vertical-card">
-          <h3>{item.title}</h3>
+          <h3><a href={`/${lang}/model-lab/${item.doc}`}>{item.title}</a></h3>
           <p>{item[lang]}</p>
         </article>
       ))}
@@ -71,19 +58,18 @@ const weights = [35, 25, 20, 10, 10];
     <h2 id="schedule-title">{copy.schedule}</h2>
     <p>{copy.scheduleNote}</p>
     <ol class="schedule-list">
-      {schedule.map((item) => <li>{item[lang]}</li>)}
+      {schedule.map((item) => (
+        <li>
+          <span class="slot-time"><time datetime={item.start}>{item.start}</time>–<time datetime={item.end}>{item.end}</time></span>
+          <div><strong>{item[lang]}</strong>{item.lead && <p>{item.lead[lang]}</p>}</div>
+        </li>
+      ))}
     </ol>
   </section>
 
-  <section class="content-section" aria-labelledby="evaluation-title">
-    <h2 id="evaluation-title">{copy.evaluation}</h2>
-    <p>{copy.evaluationIntro}</p>
-    <ul class="criteria-list">
-      {copy.criteria.map((criterion, index) => (
-        <li><b>{weights[index]}%</b> {criterion}</li>
-      ))}
-    </ul>
-  </section>
+  <BackpropResults {lang} />
+  <BeyondBackprop {lang} />
+  <BackpropShare {lang} />
 
   <section class="contact-section" aria-labelledby="hackathon-contact-title">
     <h2 id="hackathon-contact-title">{copy.contact}</h2>
@@ -142,9 +128,11 @@ const weights = [35, 25, 20, 10, 10];
   .vertical-card h3, .vertical-card p { margin: 0; }
   .vertical-card h3 { margin-bottom: 0.4rem; }
 
-  .schedule-list, .criteria-list { padding-left: 1.5rem; }
-  .schedule-list li, .criteria-list li { padding: 0.35rem 0; }
-  .criteria-list b { display: inline-block; min-width: 3rem; }
+  .vertical-card a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
+  .schedule-list { list-style: none; max-width: 54rem; }
+  .schedule-list li { display: grid; grid-template-columns: 7.1rem 1fr; gap: 0.7rem; padding: 0.6rem 0; border-bottom: 1px solid var(--glass-border); }
+  .schedule-list p { margin: 0; font-size: 0.9rem; }
+  .slot-time { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 
   .contact-section { margin-top: 2rem; }
   .contact-links { display: flex; flex-wrap: wrap; gap: 0.8rem 1.25rem; }
@@ -152,5 +140,10 @@ const weights = [35, 25, 20, 10, 10];
 
   @media (max-width: 760px) {
     .details-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  @media (max-width: 420px) {
+    .schedule-list li { display: block; }
+    .slot-time { display: block; font-size: 0.85rem; }
   }
 </style>

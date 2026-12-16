@@ -4,9 +4,11 @@ import HackathonRegistration from "./HackathonRegistration.astro";
 import HackathonPreparation from "./HackathonPreparation.astro";
 import HackathonCommunities from "./HackathonCommunities.astro";
 import type { HackathonLanguage } from "../data/hackathon";
+import { backpropEvent } from "../data/agenda";
 
 interface Props { lang: HackathonLanguage; }
 const { lang } = Astro.props;
+if (backpropEvent.visibility !== "public") return;
 ---
 
 <div class="hackathon-feature">

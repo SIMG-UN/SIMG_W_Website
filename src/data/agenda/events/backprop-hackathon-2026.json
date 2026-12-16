@@ -1,0 +1,37 @@
+{
+  "id": "sovereign-ai-hackathon-2026",
+  "slug": "backprop-hackathon-2026",
+  "title": { "es": "BACKPROP Hackathon 2026", "en": "BACKPROP Hackathon 2026" },
+  "description": {
+    "es": "Una jornada de charlas técnicas, experimentación y competencia de modelos organizada por SIMG, Universidad Nacional de Colombia.",
+    "en": "A day of technical talks, experimentation and model competition organized by SIMG at Universidad Nacional de Colombia."
+  },
+  "category": "hackathon",
+  "researchArea": ["nlp", "hpc-cuda", "neural-networks"],
+  "startDate": "2026-12-19T10:00:00-05:00",
+  "endDate": "2026-12-19T18:00:00-05:00",
+  "timezone": "America/Bogota",
+  "location": {
+    "venue": "Universidad ECCI – Sede G2",
+    "address": "Cra. 19 #48-21",
+    "city": "Bogotá, Colombia"
+  },
+  "venueStatus": "confirmed",
+  "modality": "in-person",
+  "speakers": [],
+  "organizer": "SIMG · Universidad Nacional de Colombia",
+  "collaborators": ["Claude Code Community", "AIMedic", "Jikanle"],
+  "coverImage": "/images/events/backprop-hackathon-2026/artwork.webp",
+  "featured": true,
+  "registrationUrl": "https://luma.com/lzhekof4",
+  "registrationStatus": "open",
+  "resources": [
+    {
+      "label": { "es": "Intro2DeepLearning", "en": "Intro2DeepLearning" },
+      "url": "https://github.com/robert-gomez-ai/intro2deeplearning"
+    }
+  ],
+  "status": "confirmed",
+  "visibility": "public",
+  "lastUpdated": "2026-12-16T06:00:00-05:00"
+}

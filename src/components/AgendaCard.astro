@@ -1,0 +1,90 @@
+---
+import { areaLabels, categoryLabels, eventStatusLabels, registrationLabels, type AgendaEvent, type AgendaLanguage } from "../data/agenda-schema";
+import { agendaEventPath } from "../utils/agenda-paths";
+import { agendaDateTime, agendaLocation, bogotaDay } from "../utils/agenda-time";
+import { getHackathonCover } from "../utils/hackathon-assets";
+
+interface Props { event: AgendaEvent; lang: AgendaLanguage; prominent?: boolean; }
+const { event, lang, prominent = false } = Astro.props;
+const es = lang === "es";
+const { date, hours } = agendaDateTime(event, lang);
+const [year, month, day] = bogotaDay(event.startDate).split("-");
+const monthLabel = new Intl.DateTimeFormat(lang, { month: "short", timeZone: "UTC" }).format(new Date(Date.UTC(Number(year), Number(month) - 1, 1)));
+const cover = event.id === "sovereign-ai-hackathon-2026" ? getHackathonCover(lang) ?? event.coverImage : event.coverImage;
+const isPast = Date.parse(event.endDate) <= Date.now() || event.status === "completed";
+const registration = isPast || event.status === "cancelled" || event.status === "recess"
+  ? "closed" : event.registrationStatus;
+---
+
+<article class:list={["agenda-card", { prominent }]}>
+  {prominent ? (
+    <div class="card-art">
+      {cover && <img src={cover} alt="" width="560" height="700" loading="lazy" />}
+    </div>
+  ) : (
+    <div class="date-tile" aria-hidden="true"><strong>{day}</strong><span>{monthLabel}</span></div>
+  )}
+  <div class="card-body">
+    <p class="card-label">{categoryLabels[event.category][lang]}{prominent && ` · ${es ? "Evento destacado" : "Featured event"}`}</p>
+    <h3><a href={agendaEventPath(event, lang)}>{event.title[lang]}</a></h3>
+    <p class="card-time"><time datetime={event.startDate}>{date}</time> · {hours}</p>
+    <p class="card-status">{eventStatusLabels[event.status][lang]}{prominent && ` · ${registrationLabels[registration][lang]}`}</p>
+    {event.status === "rescheduled" && event.recurringSchedule && (
+      <p>{es ? "Fecha original" : "Original date"} · <time datetime={event.recurringSchedule.originalDate}>{event.recurringSchedule.originalDate}</time></p>
+    )}
+    {prominent ? <p>{agendaLocation(event, lang)}</p> : (
+      <>
+        {event.researchArea.length > 0 && <p>{event.researchArea.map((area) => areaLabels[area][lang]).join(" · ")}</p>}
+        {event.topic && <p>{event.topic[lang]}</p>}
+        {event.speakers.length > 0 && <p>{event.speakers.join(" · ")}</p>}
+      </>
+    )}
+    {prominent && <a class="card-cta" href={agendaEventPath(event, lang)}>
+      {registration === "open" ? (es ? "Ver evento e inscripción" : "View event and registration") : (es ? "Ver evento" : "View event")} →
+    </a>}
+  </div>
+</article>
+
+<style>
+  .agenda-card {
+    min-width: 0;
+    display: grid;
+    grid-template-columns: 3.65rem minmax(0, 1fr);
+    gap: 0.8rem;
+    padding: 0.8rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+  }
+  .date-tile { display: grid; align-content: center; align-self: start; text-align: center; min-height: 3.65rem; background: var(--bg-tertiary); border-radius: 0.45rem; }
+  .date-tile strong { font-size: 1.25rem; line-height: 1.1; }
+  .date-tile span { font-size: 0.73rem; text-transform: uppercase; color: var(--text-secondary); }
+  h3 { margin: 0.1rem 0 0.25rem; font-size: 1.05rem; line-height: 1.3; }
+  h3 a { color: inherit; }
+  h3 a:hover { text-decoration: underline; text-underline-offset: 0.18em; }
+  p { margin: 0.1rem 0; font-size: 0.84rem; }
+  .card-label { font-size: 0.72rem; font-weight: 750; letter-spacing: 0.06em; text-transform: uppercase; }
+  .card-time { color: var(--text-primary); }
+  .card-status { font-weight: 650; }
+  .prominent {
+    grid-template-columns: 1fr 1.1fr;
+    gap: clamp(0.85rem, 3vw, 1.9rem);
+    padding: clamp(0.85rem, 3vw, 1.6rem);
+    color: #f4f8fd;
+    background: linear-gradient(120deg, #0c263d, #12283a);
+    border-color: #446076;
+    align-items: center;
+  }
+  .prominent :is(h3, .card-time) { color: #fff; }
+  .prominent h3 { font-size: clamp(1.65rem, 4vw, 2.7rem); letter-spacing: -0.035em; }
+  .prominent p { color: #c4d7e7; font-size: 0.92rem; }
+  .prominent .card-label { color: #f4c542; font-size: 0.76rem; }
+  .card-art { overflow: hidden; border-radius: var(--radius-md); aspect-ratio: 16 / 9; background: #16425b; }
+  .card-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 46%; }
+  .card-cta { display: inline-block; margin-top: 0.8rem; padding: 0.55rem 0.82rem; border-radius: var(--radius-full); color: #122536; background: #f4c542; font-weight: 800; font-size: 0.88rem; }
+  .card-cta:hover { color: #122536; background: #ffdc69; }
+  @media (max-width: 650px) {
+    .prominent { grid-template-columns: minmax(0, 1fr); }
+    .card-art { aspect-ratio: 2 / 1; }
+  }
+</style>

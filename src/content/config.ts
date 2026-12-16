@@ -171,10 +171,33 @@ const eventsCollection = defineCollection({
   })
 });
 
+const modelLabCollection = defineCollection({
+  type: 'content',
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    lang: z.enum(['en', 'es']),
+    section: z.enum(['guides', 'briefs']),
+    order: z.number().int().nonnegative(),
+    translationKey: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+    model: z.object({
+      status: z.enum(['planned', 'available']),
+      repository: z.string().url().optional(),
+      checkpoint: z.string().url().optional(),
+      architecture: z.string().optional(),
+      license: z.string().optional(),
+      data: z.string().optional(),
+      compute: z.string().optional(),
+      protocol: z.string().optional(),
+    }).optional(),
+  })
+});
+
 // Exportar colecciones
 export const collections = {
   'members': membersCollection,
   'blog': blogCollection,
   'research': researchCollection,
   'events': eventsCollection,
+  'modelLab': modelLabCollection,
 };

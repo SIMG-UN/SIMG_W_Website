@@ -1,0 +1,56 @@
+---
+import { getCollection, type CollectionEntry } from "astro:content";
+import Layout from "../../../layouts/Layout.astro";
+import Header from "../../../components/Header.astro";
+import ModelLab from "../../../components/ModelLab.astro";
+import { type HackathonLanguage } from "../../../data/hackathon";
+import { siteOrigin } from "../../../utils/backprop-links";
+
+export async function getStaticPaths() {
+  const all = await getCollection("modelLab");
+  const languages = ["en", "es"] as const;
+
+  return languages.flatMap((lang) => {
+    const entries = all.filter(({ data }) => data.lang === lang).sort((a, b) => a.data.order - b.data.order);
+    const slugs = new Set<string>();
+    for (const { data } of entries) {
+      if (slugs.has(data.translationKey)) {
+        throw new Error(`Duplicate Model Lab page: ${lang}/${data.translationKey}`);
+      }
+      slugs.add(data.translationKey);
+    }
+    return [
+      { params: { lang, slug: undefined }, props: { entries, entry: undefined, hasTranslation: true } },
+      ...entries.map((entry) => ({
+        params: { lang, slug: entry.data.translationKey },
+        props: {
+          entries, entry,
+          hasTranslation: all.some(({ data }) => data.lang !== lang && data.translationKey === entry.data.translationKey),
+        },
+      })),
+    ];
+  });
+}
+
+interface Props {
+  entries: CollectionEntry<"modelLab">[];
+  entry?: CollectionEntry<"modelLab">;
+  hasTranslation: boolean;
+}
+const { entries, entry, hasTranslation } = Astro.props;
+const lang = Astro.params.lang as HackathonLanguage;
+const alternateLang = lang === "es" ? "en" : "es";
+const path = entry ? `/${entry.data.translationKey}` : "";
+const alternatePath = `/${alternateLang}/model-lab${hasTranslation ? path : ""}`;
+const alternateUrl = new URL(alternatePath, siteOrigin).href;
+const canonicalUrl = new URL(`/${lang}/model-lab${path}`, siteOrigin).href;
+const title = entry ? `${entry.data.title} | Model Lab · SIMG` : "Model Lab | SIMG";
+const description = entry?.data.description ?? (lang === "es"
+  ? "Guías y fichas técnicas de SIMG para entrenar, adaptar y evaluar modelos reproducibles."
+  : "SIMG guides and technical briefs for training, adapting and evaluating reproducible models.");
+---
+
+<Layout {title} {description} {canonicalUrl} {alternateUrl}>
+  <Header slot="header" {alternatePath} />
+  <ModelLab {lang} {entries} {entry} />
+</Layout>

@@ -1,0 +1,31 @@
+---
+import { eventTitle, getEventPath, hackathon, type HackathonLanguage } from "../data/hackathon";
+import { backpropEvent } from "../data/agenda";
+interface Props { lang: HackathonLanguage; }
+const { lang } = Astro.props;
+const date = new Intl.DateTimeFormat(lang, {
+  month: "long", day: "numeric", timeZone: hackathon.timezone,
+}).format(new Date(hackathon.startDate));
+---
+
+{backpropEvent.visibility === "public" && <aside class="announcement" aria-label={eventTitle}>
+  <strong>{eventTitle}</strong>
+  <span>{date} · {hackathon.city}</span>
+  <a href={getEventPath(lang)}>{lang === "es" ? "Ver evento" : "View event"} →</a>
+</aside>}
+
+<style>
+  .announcement {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.25rem 1.1rem;
+    padding: 0.65rem 1rem;
+    background: #122b40;
+    color: #eaf4fa;
+    text-align: center;
+  }
+  strong { color: inherit; }
+  a { color: #f4c542; font-weight: 750; text-decoration: underline; text-underline-offset: 0.2em; }
+</style>

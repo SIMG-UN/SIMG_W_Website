@@ -1,6 +1,11 @@
 ---
-import { eventCopy, getEventDate, hackathon, type HackathonLanguage } from "../data/hackathon";
+import {
+  eventCopy, eventTitle, getEventDate, getEventLocation, getEventPath, hackathon,
+  type HackathonLanguage,
+} from "../data/hackathon";
 import { getHackathonCover } from "../utils/hackathon-assets";
+import { backpropEvent } from "../data/agenda";
+import { canExportEvent } from "../utils/agenda-time";
 
 interface Props {
   lang: HackathonLanguage;
@@ -11,29 +16,32 @@ const { lang, detail = false } = Astro.props;
 const es = lang === "es";
 const copy = eventCopy[lang];
 const { date, hours } = getEventDate(lang);
-const cover = getHackathonCover(lang);
+const cover = getHackathonCover(lang) ?? backpropEvent.coverImage;
 const Heading = detail ? "h1" : "h2";
-const route = `/${lang}/events/${hackathon.slug}`;
+const location = getEventLocation(lang);
+const [brand, ...title] = backpropEvent.title[lang].split(" ");
+const registrationOpen = canExportEvent(backpropEvent)
+  && Date.parse(backpropEvent.endDate) > Date.now() && backpropEvent.registrationStatus === "open";
 ---
 
 <section class="hackathon-hero" aria-labelledby="hackathon-title">
   <div class="hero-copy">
     <p class="hero-kicker">{es ? "Convocatoria pública" : "Public call"}</p>
-    <Heading id="hackathon-title">{copy.title}</Heading>
+    <Heading id="hackathon-title"><span>{brand}</span><small>{title.join(" ")}</small></Heading>
     <p class="hero-subtitle">{copy.subtitle}</p>
     <p class="hero-description">{copy.description}</p>
     <div class="hero-meta">
       <p><time datetime={hackathon.startDate}>{date}</time> · {hours} COT</p>
-      <p>{hackathon.venue} · {hackathon.address}</p>
+      <p>{location}</p>
     </div>
     <div class="hero-actions">
-      <a class="hero-button" href="#hackathon-registration">
+      {registrationOpen && <a class="hero-button" href="#hackathon-registration">
         {es ? "Inscríbete en Luma" : "Register on Luma"}
-      </a>
-      <a class="hero-link" href={detail ? "#hackathon-preparation" : route}>
+      </a>}
+      <a class="hero-link" href={detail ? `/${lang}/model-lab` : getEventPath(lang)}>
         {detail
-          ? (es ? "Material de preparación" : "Preparation materials")
-          : (es ? "Ver agenda y retos" : "See schedule and challenges")}
+          ? "Model Lab"
+          : (es ? "Ver detalles del evento" : "Explore the event")}
       </a>
     </div>
   </div>
@@ -41,9 +49,9 @@ const route = `/${lang}/events/${hackathon.slug}`;
     {cover ? (
       <img
         src={cover}
-        alt={es ? "Afiche del Hackathon de IA Soberana 2026" : "Sovereign AI Hackathon 2026 poster"}
-        width="1080"
-        height="1350"
+        alt={es ? `Ilustración de ${eventTitle}` : `${eventTitle} artwork`}
+        width="560"
+        height="700"
         fetchpriority="high"
       />
     ) : (
@@ -57,11 +65,11 @@ const route = `/${lang}/events/${hackathon.slug}`;
 <style>
   .hackathon-hero {
     display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.85fr);
     align-items: center;
     gap: clamp(1rem, 3vw, 2.5rem);
     padding: clamp(1.1rem, 4vw, 3rem);
-    background: var(--gradient-starry);
+    background: linear-gradient(130deg, #081624 10%, #0c263b 100%);
     border: 1px solid rgba(244, 197, 66, 0.36);
     border-radius: var(--radius-2xl);
     box-shadow: var(--shadow-lg);
@@ -82,10 +90,18 @@ const route = `/${lang}/events/${hackathon.slug}`;
     color: #fff;
     background: none;
     -webkit-text-fill-color: currentColor;
-    font-size: clamp(2rem, 5.5vw, 4.7rem);
+    font-size: clamp(2.15rem, 7.9vw, 6.75rem);
     line-height: 1.03;
-    letter-spacing: -0.035em;
-    text-wrap: balance;
+    font-weight: 900;
+    letter-spacing: -0.065em;
+  }
+
+  .hero-copy small {
+    display: block;
+    margin-top: 0.35rem;
+    color: #f4c542;
+    font-size: 0.44em;
+    letter-spacing: -0.025em;
   }
 
   .hero-subtitle {
@@ -155,7 +171,7 @@ const route = `/${lang}/events/${hackathon.slug}`;
     display: block;
     width: 100%;
     aspect-ratio: 4 / 5;
-    object-fit: contain;
+    object-fit: cover;
   }
 
   .art-fallback {
