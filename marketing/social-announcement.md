@@ -4,8 +4,8 @@
 
 El SIMG — Universidad Nacional de Colombia anuncia el Sovereign AI Hackathon 2026: una jornada de conferencias, experimentación y evaluación de modelos.
 
-- 📅 19 de diciembre de 2026 · 10:00 a. m. a 6:00 p. m. (COT)
-- 📍 Centro de Innovación Bogotá, Cra. 37 #24-24
+- 📅 19 de diciembre de 2026 · 9:00 a. m. a 5:00 p. m. (COT)
+- 📍 Universidad ECCI – Sede G2, Cra. 19 #48-21
 - 🧠 Health AI · Music & Creative AI · LATAM Model Alignment
 
 Con la participación de Claude Code Community y el apoyo temático de AIMedic y Jikanle.

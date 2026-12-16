@@ -4,8 +4,8 @@
 
 Ven a BACKPROP, una jornada de charlas, desarrollo y demos técnicas organizada por SIMG.
 
-- 📅 19 de diciembre de 2026 · 10:00 a. m. a 6:00 p. m. COT
-- 📍 Bogotá · sede por confirmar
+- 📅 19 de diciembre de 2026 · 9:00 a. m. a 5:00 p. m. COT
+- 📍 Universidad ECCI – Sede G2, Cra. 19 #48-21, Bogotá
 
 Inscríbete a las charlas desde el enlace de la bio o de la historia. En la página del evento encontrarás la agenda, la preparación con Model Lab y las novedades de la inscripción técnica para competir.
 

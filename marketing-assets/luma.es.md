@@ -2,7 +2,7 @@
 
 El 19 de diciembre, SIMG reúne en Bogotá a estudiantes, investigadores y desarrolladores para entrenar, adaptar y evaluar modelos de IA. Habrá charlas técnicas, experimentación en equipo y presentaciones de proyectos.
 
-**Sábado 19 de diciembre de 2026 · 10:00 a. m. a 6:00 p. m. COT · Bogotá · sede por confirmar**
+**Sábado 19 de diciembre de 2026 · 9:00 a. m. a 5:00 p. m. COT · Universidad ECCI – Sede G2, Cra. 19 #48-21, Bogotá**
 
 La inscripción a las charlas se realiza en Luma. La competencia tendrá una inscripción técnica adicional. Consulta las novedades y la agenda en la página del evento.
 
