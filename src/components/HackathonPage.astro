@@ -6,25 +6,41 @@ import HackathonCommunities from "./HackathonCommunities.astro";
 import BackpropResults from "./BackpropResults.astro";
 import BackpropShare from "./BackpropShare.astro";
 import BeyondBackprop from "./BeyondBackprop.astro";
-import { hackathon, schedule, verticals, type HackathonLanguage } from "../data/hackathon";
+import { challenges, deliverables, hackathon, schedule, trainingRule, verticals, type HackathonLanguage } from "../data/hackathon";
 
 interface Props { lang: HackathonLanguage; }
 const { lang } = Astro.props;
 const es = lang === "es";
 const copy = es ? {
   back: "Volver a eventos",
-  challenges: "Áreas de preparación",
+  retos: "3 retos",
+  retosIntro: "Escojan uno. Las ideas son solo un punto de partida: pueden proponer la suya.",
+  ideas: "Ideas, por si no tienen una",
+  rule: "La única regla: aquí se entrena",
+  ruleNote: "Si no hay backprop, no cuenta.",
+  counts: "Sí cuenta",
+  doesNotCount: "No cuenta",
+  deliver: "Qué se entrega",
+  challenges: "Fichas de preparación",
   schedule: "Agenda preliminar",
   scheduleNote: "Horario propuesto en hora de Colombia (COT). Los responsables y los bloques están sujetos a confirmación.",
-  topicNote: "Consulta las fichas de Model Lab. El formato definitivo de los retos está por confirmar.",
+  topicNote: "Guías de Model Lab sobre datos, licencias y evaluación para temas de salud, audio y alineación cultural.",
   contact: "Contacto",
   contactIntro: "Para preguntas sobre mentoría, alianzas o participación:",
 } : {
   back: "Back to events",
-  challenges: "Areas to prepare for",
+  retos: "3 challenges",
+  retosIntro: "Pick one. The ideas are only a starting point: you can bring your own.",
+  ideas: "Ideas, in case you need one",
+  rule: "The only rule: here, we train",
+  ruleNote: "No backprop, no submission.",
+  counts: "Counts",
+  doesNotCount: "Does not count",
+  deliver: "What to submit",
+  challenges: "Preparation briefs",
   schedule: "Preliminary schedule",
   scheduleNote: "Proposed schedule in Colombia time (COT). Session times and leads are subject to confirmation.",
-  topicNote: "See the Model Lab briefs. The final challenge format is pending confirmation.",
+  topicNote: "Model Lab guides on data, licensing and evaluation for health, audio and cultural alignment topics.",
   contact: "Contact",
   contactIntro: "For questions about mentoring, partnerships or participation:",
 };
@@ -40,6 +56,39 @@ const copy = es ? {
   </div>
 
   <HackathonCommunities lang={lang} />
+
+  <section class="content-section" id="retos" aria-labelledby="retos-title">
+    <h2 id="retos-title">{copy.retos}</h2>
+    <p>{copy.retosIntro}</p>
+    <div class="challenge-grid">
+      {challenges.map((challenge) => (
+        <article class="challenge-card" id={`reto-${challenge.id}`}>
+          <p class="challenge-kicker">{challenge.nickname[lang]}</p>
+          <h3>{challenge.title}</h3>
+          <p class="challenge-tagline">{challenge.tagline[lang]}</p>
+          <p class="challenge-label">{copy.ideas}</p>
+          <ol class="idea-list">
+            {challenge.ideas.map((idea) => (
+              <li><strong>{idea.title[lang]}</strong><span>{idea.description[lang]}</span></li>
+            ))}
+          </ol>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="content-section" id="reglas" aria-labelledby="rule-title">
+    <h2 id="rule-title">{copy.rule}</h2>
+    <p>{copy.ruleNote}</p>
+    <div class="rule-grid">
+      <div class="rule-card rule-yes"><h3>✓ {copy.counts}</h3><p>{trainingRule.counts[lang]}</p></div>
+      <div class="rule-card rule-no"><h3>✕ {copy.doesNotCount}</h3><p>{trainingRule.doesNotCount[lang]}</p></div>
+    </div>
+    <h3 class="deliver-title">{copy.deliver}</h3>
+    <ol class="deliver-list">
+      {deliverables.map((item) => <li>{item[lang]}</li>)}
+    </ol>
+  </section>
 
   <section class="content-section" aria-labelledby="challenge-title">
     <h2 id="challenge-title">{copy.challenges}</h2>
@@ -127,6 +176,44 @@ const copy = es ? {
 
   .vertical-card h3, .vertical-card p { margin: 0; }
   .vertical-card h3 { margin-bottom: 0.4rem; }
+
+  .challenge-grid, .rule-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 0.85rem;
+  }
+
+  .challenge-card, .rule-card {
+    padding: 1.1rem 1.2rem;
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    background: var(--bg-secondary);
+  }
+
+  .challenge-card h3 { margin: 0.1rem 0 0.3rem; font-size: 1.35rem; }
+  .challenge-kicker, .challenge-label {
+    margin: 0;
+    color: #f4c542;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .challenge-tagline { margin: 0 0 0.9rem; color: var(--text-primary); font-weight: 600; }
+  .idea-list { margin: 0.5rem 0 0; padding-left: 1.2rem; }
+  .idea-list li { margin-bottom: 0.65rem; }
+  .idea-list li::marker { color: #f4c542; font-weight: 700; }
+  .idea-list strong { display: block; }
+  .idea-list span { color: var(--text-secondary); font-size: 0.92rem; }
+
+  .rule-card h3 { margin: 0 0 0.4rem; }
+  .rule-card p { margin: 0; }
+  .rule-yes h3 { color: #4fc3a1; }
+  .rule-no h3 { color: #ef6a5a; }
+  .deliver-title { margin: 1.5rem 0 0.5rem; }
+  .deliver-list { padding-left: 1.2rem; color: var(--text-secondary); }
+  .deliver-list li { margin-bottom: 0.35rem; }
+  .deliver-list li::marker { color: #f4c542; font-weight: 700; }
 
   .vertical-card a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
   .schedule-list { list-style: none; max-width: 54rem; }

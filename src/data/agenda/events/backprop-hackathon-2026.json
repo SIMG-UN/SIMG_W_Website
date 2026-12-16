@@ -3,13 +3,13 @@
   "slug": "backprop-hackathon-2026",
   "title": { "es": "BACKPROP Hackathon 2026", "en": "BACKPROP Hackathon 2026" },
   "description": {
-    "es": "Una jornada de charlas técnicas, experimentación y competencia de modelos organizada por SIMG, Universidad Nacional de Colombia.",
-    "en": "A day of technical talks, experimentation and model competition organized by SIMG at Universidad Nacional de Colombia."
+    "es": "La hackatón que reúne a quienes realmente crean AI: un día de charlas técnicas, entrenamiento de modelos y demos en vivo organizado por SIMG, Universidad Nacional de Colombia, junto a Claude Community.",
+    "en": "The hackathon for people who actually build AI: a day of technical talks, model training and live demos organized by SIMG at Universidad Nacional de Colombia, together with Claude Community."
   },
   "category": "hackathon",
   "researchArea": ["nlp", "hpc-cuda", "neural-networks"],
-  "startDate": "2026-12-19T10:00:00-05:00",
-  "endDate": "2026-12-19T18:00:00-05:00",
+  "startDate": "2026-12-19T09:00:00-05:00",
+  "endDate": "2026-12-19T17:00:00-05:00",
   "timezone": "America/Bogota",
   "location": {
     "venue": "Universidad ECCI – Sede G2",
@@ -33,5 +33,5 @@
   ],
   "status": "confirmed",
   "visibility": "public",
-  "lastUpdated": "2026-12-16T06:00:00-05:00"
+  "lastUpdated": "2026-12-16T09:00:00-05:00"
 }

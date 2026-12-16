@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.2.0] - 2026-12-16
+
+### BACKPROP Hackathon and open models
+
+#### Added
+
+- **BACKPROP event page**: the 3 challenges (AI for Good, AI for Bad, AI for Science) with starter ideas, the training rule ("here, we train") and the list of deliverables, in Spanish and English.
+- **Open models from [huggingface.co/simg-un](https://huggingface.co/simg-un)** in Research, in Spanish and English:
+  - SeparaVoz (`simg-un/separavoz-unet`): a U-Net for singing-voice separation.
+  - CliffordNet-Nano (`simg-un/cliffordnet-nano-in1k`): ImageNet-1k classification with geometric algebra and Triton kernels.
+- The Model Lab audio brief now links SeparaVoz as SIMG's reference model.
+
+#### Changed
+
+- BACKPROP runs from 9:00 to 17:00 COT. The agenda, the calendar files and the marketing copy reflect the new hours.
+- New event subtitle and description, and a new social preview image (`og-image.png`) in the campaign style.
+
+---
+
 ## [2.1.0] - 2025-11-11
 
 ### 🎨 Theme & Color Updates

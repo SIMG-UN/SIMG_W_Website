@@ -8,8 +8,8 @@ No buscamos premiar la mejor aplicación construida sobre una API. Buscamos expe
 
 ## Información
 
-- Sábado, 19 de diciembre de 2026, de 10:00 a. m. a 6:00 p. m. (COT).
-- Centro de Innovación Bogotá, Cra. 37 #24-24, Bogotá, Colombia.
+- Sábado, 19 de diciembre de 2026, de 9:00 a. m. a 5:00 p. m. (COT).
+- Universidad ECCI – Sede G2, Cra. 19 #48-21, Bogotá, Colombia.
 - Convocatoria abierta a estudiantes, investigadores, desarrolladores y profesionales.
 - Se recomienda computador portátil y conocimientos básicos de Python.
 
